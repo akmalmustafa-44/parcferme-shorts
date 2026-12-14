@@ -1,0 +1,96 @@
+{
+  "sha1": "1b3a16e3da6c52c2a5334d669374911569c4118a",
+  "engine": "kokoro:am_michael",
+  "segments": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "end": 2.25,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 2,
+      "start": 2.45,
+      "end": 5.285,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 3,
+      "start": 5.485,
+      "end": 8.4,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 4,
+      "start": 8.52,
+      "end": 10.95,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 5,
+      "start": 11.15,
+      "end": 13.875,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 6,
+      "start": 14.075,
+      "end": 16.77,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 7,
+      "start": 16.89,
+      "end": 19.545,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 8,
+      "start": 19.745,
+      "end": 23.025,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 9,
+      "start": 23.225,
+      "end": 26.795,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 10,
+      "start": 26.995,
+      "end": 29.495,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 11,
+      "start": 29.695,
+      "end": 32.49,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 12,
+      "start": 32.69,
+      "end": 35.63,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 13,
+      "start": 35.83,
+      "end": 38.815,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 14,
+      "start": 39.015,
+      "end": 41.41,
+      "engine": "kokoro:am_michael"
+    },
+    {
+      "id": 15,
+      "start": 41.61,
+      "end": 44.42,
+      "engine": "kokoro:am_michael"
+    }
+  ]
+}

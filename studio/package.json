@@ -1,0 +1,29 @@
+{
+  "name": "parcferme-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parc Fermé 9:16 3D F1 explainer renderer (Remotion + three.js)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts Explainer --gl=swangle",
+    "render": "remotion render src/index.ts Explainer --gl=swangle",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "@remotion/three": "^4.0.549",
+    "@types/three": "^0.187.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/titillium-web": "5.3.1",
+    "@types/react": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

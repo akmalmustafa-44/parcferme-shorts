@@ -1,0 +1,23 @@
+{
+  "pillars": [
+    "Tire Compounds",
+    "DRS Mechanics",
+    "1.6L V6 Hybrid Engine",
+    "Steering Wheel Buttons",
+    "Virtual Safety Car",
+    "Ground Effect",
+    "Pit Stops",
+    "Race Breakdowns"
+  ],
+  "episodes": [
+    {
+      "date": "2026-12-14",
+      "slug": "f1-tire-stripes",
+      "pillar": "Tire Compounds",
+      "title": "Why F1 Tires Have Red, Yellow, and White Stripes",
+      "output": "output/2026-12-14_f1-tire-stripes.mp4",
+      "voice": "kokoro:am_michael (offline fallback; ElevenLabs MCP was not connected for this render)"
+    }
+  ],
+  "next_pillar": "DRS Mechanics"
+}

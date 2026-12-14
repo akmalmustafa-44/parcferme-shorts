@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+__pycache__/
+models/
+studio/out/
+studio/public/audio/
+output/.raw_*
+audio/stems/
+audio/_mix_premaster.wav
+audio/voiceover_raw.mp3
+*.log
+.DS_Store

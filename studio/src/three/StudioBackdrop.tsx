@@ -1,0 +1,90 @@
+import React, { useLayoutEffect, useMemo } from "react";
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { ThemeColors } from "../lib/theme";
+import { makeGridTexture } from "./textures";
+
+/**
+ * Infinite seamless studio: the floor shares the background colour (fogged to it), with a
+ * theme-coloured technical grid that scrolls with the wheels, a shadow catcher, and a
+ * procedural RoomEnvironment for clean reflections. `theme` is the blended light/carbon set.
+ */
+export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; distance: number }> = ({
+  theme,
+  themeMix,
+  distance,
+}) => {
+  const { gl, scene } = useThree();
+
+  const envMap = useMemo(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const tex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    return tex;
+  }, [gl]);
+
+  const grid = useMemo(() => {
+    const tex = makeGridTexture();
+    tex.repeat.set(160, 160);
+    return tex;
+  }, []);
+
+  const gridMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: theme.grid,
+        alphaMap: grid,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [grid],
+  );
+  const shadowMat = useMemo(() => new THREE.ShadowMaterial({ opacity: 0.2, transparent: true }), []);
+
+  useLayoutEffect(() => {
+    if (!(scene.background instanceof THREE.Color)) scene.background = new THREE.Color();
+    (scene.background as THREE.Color).set(theme.bg);
+    if (!(scene.fog instanceof THREE.Fog)) scene.fog = new THREE.Fog(theme.bg, 13, 34);
+    else scene.fog.color.set(theme.bg);
+    scene.environment = envMap;
+    scene.environmentIntensity = theme.envIntensity;
+    gridMat.color.set(theme.grid);
+    gridMat.opacity = 0.55 + 0.25 * themeMix;
+    grid.offset.set(distance % 1, 0);
+    shadowMat.opacity = theme.shadowOpacity;
+  }, [scene, envMap, theme, themeMix, distance, grid, gridMat, shadowMat]);
+
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={gridMat} renderOrder={-1}>
+        <planeGeometry args={[160, 160]} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} material={shadowMat} receiveShadow>
+        <planeGeometry args={[40, 40]} />
+      </mesh>
+
+      <hemisphereLight args={["#ffffff", "#5a5f69", 0.35 - themeMix * 0.15]} />
+      <directionalLight
+        position={[4.5, 9, 6]}
+        intensity={3.2 - themeMix * 0.6}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-left={-4.5}
+        shadow-camera-right={4.5}
+        shadow-camera-top={4.5}
+        shadow-camera-bottom={-4.5}
+        shadow-camera-near={1}
+        shadow-camera-far={30}
+        shadow-radius={4}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+      />
+      <directionalLight position={[-7, 4.5, -4]} intensity={1.0 + themeMix * 1.4} color="#DDE8FF" />
+      <directionalLight position={[6, 2, -6]} intensity={0.5 + themeMix * 0.6} color="#FFFFFF" />
+    </group>
+  );
+};

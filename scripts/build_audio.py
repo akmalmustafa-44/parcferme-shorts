@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Parc Fermé micro-SFX generator + auto-ducking mixer.
+
+Reads data/storyboard.json, resolves the beat timeline against audio/voiceover.mp3 (see
+pf_timeline.py), synthesises crisp, subtle UI sound design with numpy/scipy and mixes it
+under the voiceover:
+
+  * whoosh  on every scene transition (peaks on the cut, pans with the camera move)
+  * pop     on every callout appearance (same frame the TechCallout dot lands)
+  * impact  on frame 0 (hook)
+  * clack   when the DRS / active-aero flap changes state
+  * blip    when the tyre compound swaps (stripe colour change)
+  * sizzle  when the brakes start glowing
+  * card    soft rise when an info card slides in
+  * music   optional bed (audio/music_bed.mp3 or --music), looped + ducked
+
+The SFX bus is side-chain ducked under the voice (fast attack, smooth release), the mix is
+loudness-normalised to -14 LUFS / -1.5 dBTP (two-pass ffmpeg loudnorm) and written to
+audio/final_mix.mp3. The resolved timeline is saved to data/timeline.json for the video.
+
+Usage:  .venv/bin/python scripts/build_audio.py [--sfx-gain-db 0] [--duck-db -8] [--music path]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy import signal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pf_timeline import ROOT, SR, describe, load_audio, resolve_timeline, write_timeline  # noqa: E402
+
+RNG = np.random.default_rng(20261214)
+FPS_DEFAULT = 60
+FLAP_DELAY_FRAMES = 7  # must match the DRS spring delay in studio/src/lib/timeline.ts
+SWAP_DELAY_FRAMES = 6  # compound colour swap delay
+GLOW_DELAY_FRAMES = 4
+CARD_DELAY_FRAMES = 4
+
+
+def db(x: float) -> float:
+    return 10 ** (x / 20)
+
+
+def env_adsr(n: int, attack: float, decay_tau: float, sr: int = SR) -> np.ndarray:
+    t = np.arange(n) / sr
+    a = np.clip(t / max(attack, 1e-4), 0, 1)
+    d = np.exp(-np.maximum(t - attack, 0) / decay_tau)
+    return a * d
+
+
+def pan_stereo(mono: np.ndarray, pan: np.ndarray | float) -> np.ndarray:
+    p = np.clip(np.asarray(pan, dtype=float), -1, 1)
+    ang = (p + 1) * np.pi / 4
+    return np.stack([mono * np.cos(ang), mono * np.sin(ang)], axis=-1)
+
+
+def svf_bandpass(x: np.ndarray, fc: np.ndarray, q: float) -> np.ndarray:
+    """Chamberlin state-variable band-pass with a per-sample cutoff (smooth sweeps)."""
+    out = np.zeros_like(x)
+    low = band = 0.0
+    damp = 1.0 / q
+    f = 2 * np.sin(np.pi * np.clip(fc, 20, SR / 6) / SR)
+    for i in range(len(x)):
+        high = x[i] - low - damp * band
+        band += f[i] * high
+        low += f[i] * band
+        out[i] = band
+    return out
+
+
+# --- sound design -------------------------------------------------------------------
+
+def whoosh(dur: float = 0.52, peak: float = 0.34, f_lo: float = 380, f_hi: float = 3600, pan_dir: float = 1.0) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = RNG.standard_normal(n)
+    # cutoff sweeps up to the peak then falls (doppler-ish)
+    rise = np.clip(t / peak, 0, 1)
+    fall = np.clip((t - peak) / (dur - peak), 0, 1)
+    fc = np.where(t < peak, f_lo * (f_hi / f_lo) ** (rise ** 1.6), f_hi * (f_lo * 1.6 / f_hi) ** (fall ** 0.8))
+    body = svf_bandpass(noise, fc, q=1.1)
+    air = signal.sosfilt(signal.butter(2, 5500, "highpass", fs=SR, output="sos"), noise) * 0.25
+    env = np.where(t < peak, rise ** 2.4, np.exp(-(t - peak) / 0.085))
+    mono = (body + air * (rise ** 3)) * env
+    mono /= np.max(np.abs(mono)) + 1e-9
+    pan = pan_dir * (-0.55 + 1.1 * np.clip(t / dur, 0, 1))
+    return pan_stereo(mono, pan)
+
+
+def pop(freq: float = 1250.0, dur: float = 0.16) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = freq * (1 + 0.55 * np.exp(-t / 0.012))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(phase) * env_adsr(n, 0.0015, 0.045)
+    click = RNG.standard_normal(n) * env_adsr(n, 0.0003, 0.0018)
+    click = signal.sosfilt(signal.butter(2, 3000, "highpass", fs=SR, output="sos"), click)
+    thump = np.sin(2 * np.pi * 170 * t) * env_adsr(n, 0.001, 0.03) * 0.45
+    mono = tone + 0.5 * click + thump
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def impact(dur: float = 0.9) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 42 + 95 * np.exp(-t / 0.09)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_adsr(n, 0.003, 0.28)
+    noise = signal.sosfilt(signal.butter(2, [300, 4000], "bandpass", fs=SR, output="sos"), RNG.standard_normal(n))
+    crack = noise * env_adsr(n, 0.001, 0.06)
+    mono = sub + 0.35 * crack
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def clack(dur: float = 0.22) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+
+    def hit(t0: float, amp: float) -> np.ndarray:
+        tt = np.maximum(t - t0, 0)
+        on = (t >= t0).astype(float)
+        partials = sum(np.sin(2 * np.pi * fr * tt) * np.exp(-tt / dc) for fr, dc in [(1180, 0.02), (2650, 0.012), (4100, 0.008)])
+        return amp * on * partials
+
+    thunk = np.sin(2 * np.pi * 95 * t) * env_adsr(n, 0.001, 0.035)
+    mono = hit(0.0, 1.0) + hit(0.048, 0.55) + 0.6 * thunk
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.15)
+
+
+def blip(dur: float = 0.2) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for t0, fr in [(0.0, 880.0), (0.06, 1320.0)]:
+        tt = np.maximum(t - t0, 0)
+        out += (t >= t0) * np.sin(2 * np.pi * fr * tt) * np.exp(-tt / 0.035) * np.clip(tt / 0.002, 0, 1)
+    out /= np.max(np.abs(out)) + 1e-9
+    return pan_stereo(out, -0.1)
+
+
+def sizzle(dur: float = 0.9) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = RNG.standard_normal(n)
+    fc = 500 + 2200 * np.clip(t / dur, 0, 1)
+    body = svf_bandpass(noise, fc, q=0.8)
+    crackle = (RNG.random(n) > 0.9985) * RNG.standard_normal(n) * 3.0
+    crackle = signal.sosfilt(signal.butter(2, 2500, "highpass", fs=SR, output="sos"), crackle)
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5
+    mono = (body + 0.5 * crackle) * env
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.2)
+
+
+def card_rise(dur: float = 0.42) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    fc = 300 * (8 ** np.clip(t / dur, 0, 1))
+    mono = svf_bandpass(RNG.standard_normal(n), fc, q=1.4) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 2
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+# --- mixing -------------------------------------------------------------------------
+
+def place(bus: np.ndarray, clip: np.ndarray, at_sec: float, gain_db: float) -> None:
+    start = int(round(at_sec * SR))
+    if start >= len(bus):
+        return
+    if start < 0:
+        clip = clip[-start:]
+        start = 0
+    end = min(len(bus), start + len(clip))
+    bus[start:end] += clip[: end - start] * db(gain_db)
+
+
+def duck_curve(vo_mono: np.ndarray, depth_db: float, thresh_db: float = -36.0, attack: float = 0.012, release: float = 0.24) -> np.ndarray:
+    """Side-chain gain (linear, per sample) that dips the SFX bus while the voice speaks."""
+    hop = 48  # 1 kHz control rate
+    n = len(vo_mono) // hop + 1
+    padded = np.pad(vo_mono, (0, n * hop - len(vo_mono)))
+    rms = np.sqrt(np.mean(padded.reshape(n, hop) ** 2, axis=1) + 1e-12)
+    level = 20 * np.log10(rms + 1e-9)
+    amount = np.clip((level - thresh_db) / 8.0, 0, 1)  # soft knee over 8 dB
+    target = depth_db * amount
+    g = np.zeros(n)
+    a_coef = np.exp(-1 / (attack * 1000))
+    r_coef = np.exp(-1 / (release * 1000))
+    cur = 0.0
+    for i in range(n):
+        coef = a_coef if target[i] < cur else r_coef
+        cur = coef * cur + (1 - coef) * target[i]
+        g[i] = cur
+    gains = np.interp(np.arange(len(vo_mono)) / hop, np.arange(n), g)
+    return 10 ** (gains / 20)
+
+
+def loudnorm_encode(wav_in: Path, mp3_out: Path, target_i: float = -14.0, tp: float = -1.5) -> dict:
+    first = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(wav_in), "-af", f"loudnorm=I={target_i}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    ).stderr
+    m = json.loads(re.findall(r"\{[^{}]*\}", first, re.S)[-1])
+    af = (
+        f"loudnorm=I={target_i}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+        f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+    )
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(wav_in), "-af", af, "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "320k", str(mp3_out)],
+        check=True,
+    )
+    return m
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--storyboard", default=str(ROOT / "data" / "storyboard.json"))
+    ap.add_argument("--vo", default=str(ROOT / "audio" / "voiceover.mp3"))
+    ap.add_argument("--out", default=str(ROOT / "audio" / "final_mix.mp3"))
+    ap.add_argument("--music", default=str(ROOT / "audio" / "music_bed.mp3"), help="optional music bed (ignored if missing)")
+    ap.add_argument("--sfx-gain-db", type=float, default=0.0, help="overall SFX trim")
+    ap.add_argument("--duck-db", type=float, default=-7.0, help="SFX attenuation while the voice is active")
+    ap.add_argument("--keep-stems", action="store_true", help="also write audio/stems/*.wav")
+    args = ap.parse_args()
+
+    sb = json.loads(Path(args.storyboard).read_text())
+    vo_path = Path(args.vo)
+    if not vo_path.exists():
+        print(f"missing voiceover: {vo_path}")
+        return 1
+
+    timeline = resolve_timeline(sb, vo_path)
+    write_timeline(timeline)
+    print(describe(timeline, sb))
+    fps = timeline.get("fps", FPS_DEFAULT)
+
+    total = timeline["totalSec"]
+    n = int(np.ceil(total * SR))
+    vo = load_audio(vo_path, SR, 2)
+    vo_bus = np.zeros((n, 2), dtype=np.float64)
+    off = int(round(timeline["voOffsetSec"] * SR))
+    vo_bus[off : off + len(vo)] = vo[: max(0, n - off)]
+
+    sfx = np.zeros((n, 2), dtype=np.float64)
+    g = args.sfx_gain_db
+    beats = sb["beats"]
+    tl = timeline["beats"]
+    events = []
+
+    place(sfx, impact(), 0.0, -11 + g)
+    events.append((0.0, "impact"))
+    for i, (b, t) in enumerate(zip(beats, tl)):
+        if i > 0:
+            w = whoosh(pan_dir=1.0 if i % 2 else -1.0, f_hi=3200 + 300 * (i % 3))
+            place(sfx, w, t["start"] - 0.34, -16 + g)
+            events.append((t["start"], "whoosh"))
+            prev = beats[i - 1]
+            if bool(prev.get("drsOpen")) != bool(b.get("drsOpen")) or bool(prev.get("frontFlapOpen")) != bool(b.get("frontFlapOpen")):
+                at = t["start"] + FLAP_DELAY_FRAMES / fps + 0.04
+                place(sfx, clack(), at, -16 + g)
+                events.append((at, "clack"))
+            if prev.get("tireCompound") != b.get("tireCompound"):
+                at = t["start"] + SWAP_DELAY_FRAMES / fps
+                place(sfx, blip(), at, -19 + g)
+                events.append((at, "blip"))
+            if b.get("glowBrakes") and not prev.get("glowBrakes"):
+                at = t["start"] + GLOW_DELAY_FRAMES / fps
+                place(sfx, sizzle(), at, -20 + g)
+                events.append((at, "sizzle"))
+        if b.get("calloutLabel") and b.get("calloutTarget"):
+            place(sfx, pop(freq=1150 + 90 * (i % 4)), t["calloutSec"], -14 + g)
+            events.append((t["calloutSec"], "pop"))
+        if b.get("infoCard"):
+            at = t["start"] + CARD_DELAY_FRAMES / fps
+            place(sfx, card_rise(), at, -20 + g)
+            events.append((at, "card"))
+
+    gain = duck_curve(vo_bus.mean(axis=1), args.duck_db)[:, None]
+    mix = vo_bus + sfx * gain
+
+    music_path = Path(args.music)
+    if music_path.exists():
+        music = load_audio(music_path, SR, 2)
+        reps = int(np.ceil(n / len(music)))
+        music = np.tile(music, (reps, 1))[:n]
+        fade = np.clip(np.arange(n) / (0.4 * SR), 0, 1) * np.clip((n - np.arange(n)) / (1.2 * SR), 0, 1)
+        music_gain = duck_curve(vo_bus.mean(axis=1), -10.0, release=0.4)[:, None]
+        mix += music * fade[:, None] * music_gain * db(-20)
+        print(f"[mix] music bed: {music_path.relative_to(ROOT) if music_path.is_relative_to(ROOT) else music_path}")
+
+    peak = float(np.max(np.abs(mix)))
+    if peak > 0.98:
+        mix *= 0.98 / peak
+
+    import soundfile as sf
+
+    out = Path(args.out)
+    tmp_wav = out.with_name("_mix_premaster.wav")
+    sf.write(tmp_wav, mix.astype(np.float32), SR, subtype="FLOAT")
+    if args.keep_stems:
+        stems = out.parent / "stems"
+        stems.mkdir(exist_ok=True)
+        sf.write(stems / "sfx.wav", (sfx * gain).astype(np.float32), SR, subtype="FLOAT")
+        sf.write(stems / "voice.wav", vo_bus.astype(np.float32), SR, subtype="FLOAT")
+    measured = loudnorm_encode(tmp_wav, out)
+    tmp_wav.unlink()
+
+    kinds: dict[str, int] = {}
+    for _, k in events:
+        kinds[k] = kinds.get(k, 0) + 1
+    print(f"[mix] {len(events)} SFX events: " + ", ".join(f"{k} x{v}" for k, v in sorted(kinds.items())))
+    print(f"[mix] pre-master {float(measured['input_i']):.1f} LUFS -> -14 LUFS; wrote {out.relative_to(ROOT)} ({total:.2f}s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

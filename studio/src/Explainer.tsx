@@ -1,0 +1,100 @@
+import React, { useEffect, useState } from "react";
+import { AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
+import { ensureFonts } from "./fonts";
+import { getCameraState } from "./lib/camera";
+import { getAnchor } from "./lib/carSpec";
+import { blendTheme, BRAND, SAFE, withAlpha } from "./lib/theme";
+import { getSceneState } from "./lib/timeline";
+import { InfoCard } from "./overlays/InfoCard";
+import { KineticCaption } from "./overlays/KineticCaption";
+import { ParcFermeBadge } from "./overlays/ParcFermeBadge";
+import { TechCallout } from "./overlays/TechCallout";
+import { projectToScreen } from "./three/CameraRig";
+import { Scene3D } from "./three/Scene3D";
+import type { Episode } from "./types";
+
+export interface ExplainerProps extends Record<string, unknown> {
+  episode: Episode;
+  debugSafeZones?: boolean;
+}
+
+const SafeZoneGuides: React.FC = () => (
+  <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: SAFE.top, background: withAlpha("#ff00ff", 0.18) }} />
+    <div style={{ position: "absolute", left: 0, top: SAFE.bottom, width: 1080, height: 1920 - SAFE.bottom, background: withAlpha("#ff00ff", 0.18) }} />
+    <div style={{ position: "absolute", left: SAFE.right, top: 0, width: 1080 - SAFE.right, height: 1920, background: withAlpha("#00ffff", 0.18) }} />
+  </AbsoluteFill>
+);
+
+export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const { delayRender, continueRender } = useDelayRender();
+  const [fontsReady, setFontsReady] = useState(false);
+  const [handle] = useState(() => delayRender("Loading fonts"));
+
+  useEffect(() => {
+    ensureFonts().then(() => {
+      setFontsReady(true);
+      continueRender(handle);
+    });
+  }, [continueRender, handle]);
+
+  const scene = getSceneState(episode, frame, fps);
+  const camera = getCameraState(episode, frame, fps);
+  const theme = blendTheme(scene.themeMix);
+  const { beat, length, index } = scene.ctx;
+  const isLast = index === episode.beats.length - 1;
+  // The hook's overlays start a few frames "early" so frame 0 already carries text
+  // (first frame = thumbnail / scroll-stopper); the last beat holds instead of fading out.
+  const lead = index === 0 ? 9 : 0;
+  const local = scene.ctx.local + lead;
+  const remaining = isLast ? 999 : beat.endFrame - frame;
+  const highlight = beat.highlightColor ?? BRAND.red;
+  const captionPosition = beat.captionPosition ?? "top";
+
+  let callout: React.ReactNode = null;
+  if (beat.calloutLabel && beat.calloutTarget) {
+    const world = getAnchor(beat.calloutTarget, scene.drsOpen);
+    // Mirror the anchor to whichever side of the car faces the camera.
+    const side = Math.sign(camera.position[2] - camera.target[2]) || 1;
+    const anchor = projectToScreen([world[0], world[1], Math.abs(world[2]) * side], camera, width, height);
+    callout = (
+      <TechCallout
+        label={beat.calloutLabel}
+        anchor={anchor}
+        local={frame - beat.calloutFrame}
+        remaining={remaining}
+        fps={fps}
+        theme={theme}
+        accent={highlight}
+        captionPosition={captionPosition}
+      />
+    );
+  }
+
+  return (
+    <AbsoluteFill style={{ background: theme.bg }}>
+      {fontsReady ? <Scene3D scene={scene} camera={camera} theme={theme} width={width} height={height} /> : null}
+      <AbsoluteFill>
+        <ParcFermeBadge frame={frame + 12} fps={fps} theme={theme} topic={episode.topic} />
+        {callout}
+        {beat.infoCard ? (
+          <InfoCard card={beat.infoCard} local={local} remaining={remaining} fps={fps} theme={theme} accent={highlight} />
+        ) : null}
+        <KineticCaption
+          key={beat.id}
+          words={beat.captionWords}
+          position={captionPosition}
+          local={local}
+          remaining={Math.min(remaining, length)}
+          fps={fps}
+          theme={theme}
+          highlightColor={highlight}
+        />
+      </AbsoluteFill>
+      {debugSafeZones ? <SafeZoneGuides /> : null}
+      {episode.audioFile ? <Html5Audio src={staticFile(episode.audioFile)} /> : null}
+    </AbsoluteFill>
+  );
+};
