@@ -99,7 +99,9 @@ Direction rules:
    audio). If the MCP tool is not connected, run the scripted equivalent:
    `.venv/bin/python scripts/make_voiceover.py` (uses the ElevenLabs API with the same settings
    when `ELEVENLABS_API_KEY` is set and `api.elevenlabs.io` is reachable, otherwise the offline
-   Kokoro voice in `models/`). Check the length: 44-52s.
+   Kokoro voice in `models/`). Force the API with `--engine elevenlabs`; on the
+   `parcferme-shorts` cloud environment the key is a proxy-injected network secret
+   (header `xi-api-key`, value `sk_...`), so no env var is needed there. Check the length: 44-52s.
 2. **SFX + mix**: `.venv/bin/python scripts/build_audio.py` reads `data/storyboard.json`,
    synthesises UI pops/whooshes synced to every scene transition and callout (plus DRS clacks,
    compound-swap blips, brake sizzle), auto-ducks them under the voiceover, masters to

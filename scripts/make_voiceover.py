@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -123,14 +124,19 @@ def run_kokoro(beats: list[dict], out_mp3: Path, voice: str, speed: float) -> No
 
 
 def run_elevenlabs(beats: list[dict], out_mp3: Path) -> None:
-    key = os.environ.get("ELEVENLABS_API_KEY", "")
+    # On Claude Code cloud environments the key is a network secret injected by the proxy, so
+    # a placeholder is enough; locally, export ELEVENLABS_API_KEY=sk_...
+    key = os.environ.get("ELEVENLABS_API_KEY") or "proxy-injected"
     lines = [b["voLine"].strip() for b in beats]
     text = " ".join(lines)
     body = json.dumps({"text": text, "model_id": ELEVEN["model_id"], "voice_settings": ELEVEN["voice_settings"]}).encode()
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{ELEVEN['voice_id']}/with-timestamps?output_format=mp3_44100_192"
     req = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json", "xi-api-key": key})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as err:  # surface ElevenLabs' explanation (bad key, quota...)
+        raise SystemExit(f"[vo] ElevenLabs HTTP {err.code}: {err.read().decode(errors='replace')[:400]}")
     raw = out_mp3.with_name("voiceover_raw.mp3")
     raw.write_bytes(base64.b64decode(data["audio_base64"]))
     align = data.get("alignment") or data["normalized_alignment"]  # alignment indexes the input text
