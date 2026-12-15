@@ -114,6 +114,49 @@ export const InfoCard: React.FC<InfoCardProps> = ({ card, local, remaining, fps,
     );
   }
 
+  if (card.type === "bar_compare") {
+    return (
+      <div style={{ ...shell, display: "flex", flexDirection: "column", gap: 20 }}>
+        <div
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontWeight: 900,
+            fontSize: 40,
+            letterSpacing: 2,
+            color: theme.panelText,
+            textTransform: "uppercase",
+          }}
+        >
+          {card.title}
+        </div>
+        {card.bars.map((b, i) => {
+          const s = spring({ frame: local - 12 - i * 10, fps, config: { damping: 18, stiffness: 90 } });
+          const color = b.color ?? accent;
+          return (
+            <div key={b.label} style={{ display: "flex", alignItems: "center", gap: 22 }}>
+              <div
+                style={{
+                  width: 250,
+                  flexShrink: 0,
+                  fontFamily: FONT_DISPLAY,
+                  fontWeight: 900,
+                  fontSize: 34,
+                  color: withAlpha(theme.panelText, 0.85),
+                  textTransform: "uppercase",
+                }}
+              >
+                {b.label}
+              </div>
+              <div style={{ flex: 1, height: 46, borderRadius: 12, background: withAlpha(theme.panelText, 0.12), overflow: "hidden" }}>
+                <div style={{ width: `${Math.min(1, b.value) * s * 100}%`, height: "100%", borderRadius: 12, background: color }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   const order: ("soft" | "medium" | "hard")[] = ["soft", "medium", "hard"];
   return (
     <div style={{ ...shell, display: "flex", justifyContent: "space-between", gap: 22 }}>
@@ -123,7 +166,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({ card, local, remaining, fps,
         const color = COMPOUND_COLORS[c];
         // White (hard) ink would vanish on the light panel of the carbon theme.
         const ink = luminance(color) > 0.75 && luminance(theme.panel) > 0.5 ? theme.panelText : color;
-        const dim = card.highlight && card.highlight !== c ? 0.45 : 1;
+        const dim = card.type === "compound_compare" && card.highlight && card.highlight !== c ? 0.45 : 1;
         return (
           <div
             key={c}

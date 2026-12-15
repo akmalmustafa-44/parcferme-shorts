@@ -50,6 +50,23 @@ export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
   wheel_dutch: { az: 16, el: 8, dist: 1.75, target: [4.6, 1.2, 0], fov: 36, driftAz: -4, driftEl: 0.4, dolly: -0.1, roll: 14 },
   wheel_side: { az: -62, el: 14, dist: 1.75, target: [4.56, 1.2, -0.3], fov: 36, driftAz: 7, driftEl: 0.3, dolly: -0.08 },
   wheel_hub: { az: 238, el: 12, dist: 2.15, target: [4.38, 1.22, 0], fov: 36, driftAz: -6, driftEl: 0.4, dolly: -0.1 },
+  // Episode 5+: race-situation angles around the LED panel (lib/trackSpec.ts PANEL at x 8, z -2.6),
+  // the ghost lane (z -2.7) and rivals ahead (x 9.5, 19).
+  panel_hook: { az: 180, el: 4.5, dist: 15.5, target: [4.2, 1.2, -0.4], fov: 32, driftAz: -1.2, driftEl: 0.2, dolly: -0.08 },
+  sweep_low: { az: 84, el: 3, dist: 10.5, target: [0.4, 0.5, 0], fov: 44, driftAz: -18, driftEl: 0.3, dolly: -0.1 },
+  chase_high: { az: 180, el: 16, dist: 12, target: [4.5, 0.6, 0], fov: 40, driftAz: 0, driftEl: -0.8, dolly: -0.06 },
+  nose_ground: { az: -8, el: 1.2, dist: 6.2, target: [1.5, 0.55, 0], fov: 50, driftAz: 3, driftEl: 0.5, dolly: -0.1 },
+  twin_lanes: { az: 25, el: 28, dist: 17.5, target: [0.8, 0.3, -1.35], fov: 40, driftAz: 4, driftEl: 0.3, dolly: -0.07 },
+  cockpit_shoulder: { az: 152, el: 22, dist: 0.58, target: [0.44, 0.8, 0], fov: 38, driftAz: 0, driftEl: 0, dolly: -0.08 },
+  lanes_top: { az: 200, el: 60, dist: 12.5, target: [0.3, 0.2, -1.35], fov: 40, driftAz: 5, driftEl: 0, dolly: -0.06 },
+  cockpit_shoulder_left: { az: 208, el: 22, dist: 0.58, target: [0.44, 0.8, 0], fov: 38, driftAz: 0, driftEl: 0, dolly: -0.08 },
+  tcam: { az: 180, el: 7.5, dist: 1.0, target: [0.7, 1.12, 0], fov: 55, driftAz: 0, driftEl: 0, dolly: -0.03 },
+  helicopter: { az: 166, el: 42, dist: 31, target: [8.3, 0.3, 0], fov: 44, driftAz: 3, driftEl: 0.3, dolly: -0.05 },
+  gap_tele: { az: 80, el: 14, dist: 24, target: [4.96, 0.45, 0], fov: 36, driftAz: -1.5, driftEl: 0.2, dolly: -0.06 },
+  rear_low_center: { az: 180, el: 2.5, dist: 7.5, target: [0, 0.55, 0], fov: 46, driftAz: 3, driftEl: 0.3, dolly: -0.08 },
+  pack_front: { az: 26, el: 10, dist: 14, target: [5.6, 0.5, 0], fov: 40, driftAz: -3, driftEl: 0.3, dolly: -0.07 },
+  panel_low: { az: 175.1, el: -4.9, dist: 14.1, target: [8, 1.9, -2.4], fov: 40, driftAz: -1.0, driftEl: 0.3, dolly: -0.1 },
+  finale_wide: { az: 20, el: 28, dist: 19.5, target: [0.6, 0.4, -1.3], fov: 38, driftAz: 7, driftEl: -0.4, dolly: -0.06 },
 };
 
 export interface CameraState {

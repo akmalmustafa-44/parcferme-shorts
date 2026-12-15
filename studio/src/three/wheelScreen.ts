@@ -122,6 +122,23 @@ export const drawScreen = (ctx: CanvasRenderingContext2D, s: WheelState) => {
       }
       break;
     }
+    case "vsc": {
+      // Virtual Safety Car: amber VSC banner + live delta to the FIA reference
+      // (+ = slower than the target = safe; - = too fast, flashes red).
+      const d = s.delta;
+      const neg = d < 0;
+      if (neg && Math.floor(s.time / 0.24) % 2 === 0) {
+        ctx.fillStyle = "#3A0508";
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.fillStyle = "#FFC21A";
+      ctx.fillRect(0, 0, W, H * 0.27);
+      text(ctx, "VSC", W * 0.25, H * 0.14, 60, "#0A0B0D");
+      text(ctx, "DELTA", W * 0.72, H * 0.14, 36, "#0A0B0D", "center", 900);
+      text(ctx, `${neg ? "-" : "+"}${Math.abs(d).toFixed(2)}`, W / 2, H * 0.57, 124, neg ? "#FF3B3B" : "#2BE36F");
+      text(ctx, neg ? "SLOW DOWN" : "STAY POSITIVE", W / 2, H * 0.88, 34, neg ? "#FF9A9A" : "#8FF0B6", "center", 900);
+      break;
+    }
     default: {
       text(ctx, "P3", 16, H * 0.15, 36, "#FFFFFF", "left");
       text(ctx, "LAP 34", W - 16, H * 0.15, 30, "#8A93A3", "right", 700);

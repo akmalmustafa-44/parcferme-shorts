@@ -48,7 +48,17 @@
       "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector, take 1 (generation FTHIy0W2XR4OaLYMi8nL, closest pitch to episode 1), natural speed, pauses capped at 0.32s",
       "music": "ElevenLabs Music v2.5, original instrumental high-tech motorsport-electronic bed at 128 BPM (generation mDWwfrh5PQfywk2bUTVl), fitted with scripts/fit_music.py",
       "visuals": "new procedural steering wheel + 15 new camera presets (driver POV, high orbit, low front-left hero, wheel close-ups); none of the episode 1-3 angles"
+    },
+    {
+      "date": "2026-12-15",
+      "slug": "f1-virtual-safety-car",
+      "pillar": "Virtual Safety Car",
+      "title": "What Is F1's Virtual Safety Car? (There's No Car)",
+      "output": "output/2026-12-15_f1-virtual-safety-car.mp4",
+      "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector (flow 5H0xycCJeAC02bFBz9RP), take 2 (generation uUXE5UKUdaRXCmB7CxNh, pitch closest to episode 1), natural speed, pauses capped at 0.32s",
+      "music": "ElevenLabs Music v2.5, original instrumental motorsport-electronic bed at 128 BPM (generation eGEt3y6oaNoEfxsribLr, least 1-4 kHz midrange of 4 takes), fitted with scripts/fit_music.py",
+      "visuals": "new race-situation props: LED marshal panel (VSC -> green), cyan hologram ghost car (virtual car / target pace, turns red when passed), rival cars with floor gap markers, VSC delta screen on the wheel, visible speed changes; 15 new camera presets (panel_hook, sweep_low, chase_high, nose_ground, twin_lanes, cockpit_shoulder(_left), lanes_top, tcam, helicopter, gap_tele, rear_low_center, pack_front, panel_low, finale_wide), none of the episode 1-4 angles"
     }
   ],
-  "next_pillar": "Virtual Safety Car"
+  "next_pillar": "Ground Effect"
 }

@@ -11,6 +11,7 @@ import {
   tireGeometry,
   type Section,
 } from "./geometry";
+import { makeHologramMaterial, updateHologram, type HologramLook } from "./hologram";
 import { makeContactShadowTexture, makeRadialTexture, makeWordmarkTexture } from "./textures";
 
 /**
@@ -31,6 +32,8 @@ export interface F1Car3DProps {
   wheelAngle: number;
   contactShadowOpacity?: number;
   liveryColor?: string;
+  /** Render as a see-through hologram (the VSC "ghost" car) instead of painted carbon. */
+  hologram?: HologramLook;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -450,32 +453,43 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
   wheelAngle,
   contactShadowOpacity = 0.6,
   liveryColor = BRAND.livery,
+  hologram,
 }) => {
   const S = getStatic();
-  const mats = useMaterials(liveryColor);
+  const base = useMaterials(liveryColor);
+  const isHolo = !!hologram;
+  const holo = useMemo(() => (isHolo ? makeHologramMaterial() : null), [isHolo]);
+  // A hologram draws every part with the one see-through material; decals, glows and shadows go.
+  const mats = useMemo(() => {
+    if (!holo) return base;
+    const hidden = new THREE.MeshBasicMaterial({ visible: false });
+    const skip = new Set(["glow", "contactShadow", "tireBlob", "wordmark"]);
+    return Object.fromEntries(Object.keys(base).map((k) => [k, skip.has(k) ? hidden : holo])) as unknown as typeof base;
+  }, [base, holo]);
   const root = useRef<THREE.Group>(null);
 
   // Per-frame material state.
   useLayoutEffect(() => {
-    mats.stripe.color.set(tireColor);
-    mats.stripe.emissive.set(tireColor);
-    mats.stripe.emissiveIntensity = 0.18 + tirePulse * 0.9;
+    base.stripe.color.set(tireColor);
+    base.stripe.emissive.set(tireColor);
+    base.stripe.emissiveIntensity = 0.18 + tirePulse * 0.9;
     const flicker = 0.92 + 0.08 * Math.sin(wheelAngle * 3.1);
-    mats.brake.emissiveIntensity = brakeGlow * 2.4 * flicker;
-    mats.brake.color.set(brakeGlow > 0.05 ? "#5A2A10" : "#3A3C41");
-    mats.glow.opacity = brakeGlow * 0.55 * flicker;
-    mats.contactShadow.opacity = contactShadowOpacity;
-    mats.tireBlob.opacity = Math.min(1, contactShadowOpacity * 1.1);
-  }, [mats, tireColor, tirePulse, brakeGlow, wheelAngle, contactShadowOpacity]);
+    base.brake.emissiveIntensity = brakeGlow * 2.4 * flicker;
+    base.brake.color.set(brakeGlow > 0.05 ? "#5A2A10" : "#3A3C41");
+    base.glow.opacity = brakeGlow * 0.55 * flicker;
+    base.contactShadow.opacity = contactShadowOpacity;
+    base.tireBlob.opacity = Math.min(1, contactShadowOpacity * 1.1);
+    if (holo && hologram) updateHologram(holo, hologram);
+  }, [base, holo, hologram, tireColor, tirePulse, brakeGlow, wheelAngle, contactShadowOpacity]);
 
   useLayoutEffect(() => {
     root.current?.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && m.material !== mats.glow && m.material !== mats.contactShadow && m.material !== mats.tireBlob) {
-        m.castShadow = true;
+        m.castShadow = !holo;
       }
     });
-  }, [mats]);
+  }, [mats, holo]);
 
   const fw = CAR.frontWing;
   const rw = CAR.rearWing;

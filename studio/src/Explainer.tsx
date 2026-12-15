@@ -3,6 +3,7 @@ import { AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, useDelayRender, 
 import { ensureFonts } from "./fonts";
 import { getCameraState } from "./lib/camera";
 import { getAnchor } from "./lib/carSpec";
+import { getPropAnchor, isPropTarget } from "./lib/trackSpec";
 import { getWheelAnchor, isWheelTarget } from "./lib/wheelSpec";
 import { blendTheme, BRAND, SAFE, withAlpha } from "./lib/theme";
 import { getSceneState } from "./lib/timeline";
@@ -60,6 +61,9 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
     if (isWheelTarget(beat.calloutTarget)) {
       // Steering-wheel parts follow the wheel wherever it is (cockpit or hero prop).
       point = getWheelAnchor(beat.calloutTarget, scene.wheel.pose);
+    } else if (isPropTarget(beat.calloutTarget)) {
+      // Scene props (light panel, ghost car, gap markers) sit at fixed world positions.
+      point = getPropAnchor(beat.calloutTarget, { ghostX: scene.ghost.x, ghostZ: scene.ghost.z, packGap: scene.pack.gap }) ?? [0, 0, 0];
     } else {
       const world = getAnchor(beat.calloutTarget, scene.drsOpen);
       // Mirror the anchor to whichever side of the car faces the camera.

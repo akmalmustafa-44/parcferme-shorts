@@ -10,10 +10,11 @@ import { makeGridTexture } from "./textures";
  * theme-coloured technical grid that scrolls with the wheels, a shadow catcher, and a
  * procedural RoomEnvironment for clean reflections. `theme` is the blended light/carbon set.
  */
-export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; distance: number }> = ({
+export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; distance: number; camDist?: number }> = ({
   theme,
   themeMix,
   distance,
+  camDist = 12,
 }) => {
   const { gl, scene } = useThree();
 
@@ -49,13 +50,16 @@ export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; di
     (scene.background as THREE.Color).set(theme.bg);
     if (!(scene.fog instanceof THREE.Fog)) scene.fog = new THREE.Fog(theme.bg, 13, 34);
     else scene.fog.color.set(theme.bg);
+    // Far cameras (helicopter / telephoto shots) push the fog out so the subject stays clear.
+    scene.fog.near = Math.max(13, camDist * 0.78);
+    scene.fog.far = Math.max(34, camDist * 2.0);
     scene.environment = envMap;
     scene.environmentIntensity = theme.envIntensity;
     gridMat.color.set(theme.grid);
     gridMat.opacity = 0.55 + 0.25 * themeMix;
     grid.offset.set(distance % 1, 0);
     shadowMat.opacity = theme.shadowOpacity;
-  }, [scene, envMap, theme, themeMix, distance, grid, gridMat, shadowMat]);
+  }, [scene, envMap, theme, themeMix, distance, camDist, grid, gridMat, shadowMat]);
 
   return (
     <group>

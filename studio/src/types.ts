@@ -24,7 +24,23 @@ export type CameraPreset =
   | "wheel_3q_right"
   | "wheel_dutch"
   | "wheel_side"
-  | "wheel_hub";
+  | "wheel_hub"
+  // Episode 5+: VSC / race-situation angles (light panel, hologram ghost car, rival cars ahead).
+  | "panel_hook"
+  | "chase_high"
+  | "nose_ground"
+  | "twin_lanes"
+  | "cockpit_shoulder"
+  | "lanes_top"
+  | "cockpit_shoulder_left"
+  | "tcam"
+  | "helicopter"
+  | "gap_tele"
+  | "rear_low_center"
+  | "sweep_low"
+  | "pack_front"
+  | "panel_low"
+  | "finale_wide";
 
 export type TireCompound = "soft" | "medium" | "hard" | "intermediate" | "wet";
 
@@ -60,13 +76,22 @@ export type CalloutTarget =
   | "paddle_shift"
   | "paddle_clutch"
   | "wheel_grip"
-  | "wheel_hub";
+  | "wheel_hub"
+  // Scene props (lib/trackSpec.ts).
+  | "light_panel"
+  | "ghost_car"
+  | "pack_gap";
 
 export type CaptionPosition = "top" | "bottom";
 
 export type InfoCard =
   | { type: "compound_compare"; highlight?: TireCompound }
-  | { type: "stat"; value: string; label: string };
+  | { type: "stat"; value: string; label: string }
+  /** Two relative bars (no numbers), e.g. pit-stop time lost under green vs under the VSC. */
+  | { type: "bar_compare"; title: string; bars: { label: string; value: number; color?: string }[] };
+
+/** Trackside LED marshal panel: dot-matrix text or a full-colour field. */
+export type LightPanelMode = "vsc" | "sc" | "green" | "yellow" | "red" | "off";
 
 /** One storyboard beat, resolved to frames by scripts/update_episode.py. */
 export interface Beat {
@@ -114,6 +139,39 @@ export interface Beat {
   wheelPressSec?: number[];
   /** Screen mode: gear | dash | pit | radio | drink | bbal | diff | overtake (default: from presses). */
   wheelDisplay?: string;
+  /** VSC delta on the wheel screen (wheelDisplay "vsc"): [from, to] seconds, + = slower than the target. */
+  vscDelta?: number[];
+  /** Beat-local [start, end] seconds of the vscDelta move (default: whole beat). */
+  vscDeltaSec?: number[];
+  /** Speed at the start of the beat (default: the previous beat's), to slow down / launch on screen. */
+  speedFrom?: number;
+  /** Seconds after the cut before the speed change starts (default 0). */
+  speedDelaySec?: number;
+  /** Trackside LED light panel mode; absent/null hides the panel (it pops in/out). */
+  lightPanel?: LightPanelMode | null;
+  lightPanelFrom?: LightPanelMode | null;
+  /** Seconds after the cut before the panel switches from lightPanelFrom (default 0.12). */
+  panelDelaySec?: number;
+  /** Hologram "ghost" car (the virtual car / target pace): materialises / dissolves with a scan sweep. */
+  ghostCar?: boolean;
+  ghostCarFrom?: boolean;
+  /** Seconds after the cut before the ghost sweeps in / out (default 0.12). */
+  ghostDelaySec?: number;
+  /** Beat-local seconds at which a shown ghost dissolves again (e.g. on "there's no car"). */
+  ghostOutSec?: number;
+  /** Ghost position relative to the real car: x metres ahead (+) / behind (-), z lane (default -2.7). */
+  ghostX?: number;
+  ghostXFrom?: number;
+  ghostZ?: number;
+  /** Seconds after the cut before ghostX moves (default 0.3). */
+  ghostMoveDelaySec?: number;
+  /** Rival cars ahead in the same lane (0-2), spaced packGap metres apart (default 9.5). */
+  packCars?: number;
+  packGap?: number;
+  /** Seconds after the cut before the rivals drive in / away (default 0). */
+  packDelaySec?: number;
+  /** Floor gap markers between the rival cars. */
+  showGaps?: boolean;
   voLine?: string;
 }
 

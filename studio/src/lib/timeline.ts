@@ -1,6 +1,7 @@
 import { spring, type SpringConfig } from "remotion";
-import type { Beat, Episode, TireCompound } from "../types";
+import type { Beat, Episode, LightPanelMode, TireCompound } from "../types";
 import { COMPOUND_COLORS, mixHex } from "./theme";
+import { GHOST, PACK } from "./trackSpec";
 import { wheelPose, type WheelPose } from "./wheelSpec";
 
 /**
@@ -75,6 +76,33 @@ export interface SceneState {
   wheelAngle: number; // radians, cumulative
   flowTime: number; // seconds of airflow animation (speed-scaled)
   wheel: WheelState;
+  panel: PanelState;
+  ghost: GhostState;
+  pack: PackState;
+}
+
+/** Trackside LED light panel (lib/trackSpec.ts PANEL). */
+export interface PanelState {
+  visible: number; // 0 hidden .. 1 shown (pop spring)
+  mode: LightPanelMode;
+  modeT: number; // seconds since the mode last changed (drives flashing / switch flash)
+  time: number; // global seconds
+}
+
+/** Hologram ghost car (the virtual car / target pace). */
+export interface GhostState {
+  reveal: number; // 0 gone .. 1 fully materialised (scan sweep front to back)
+  x: number; // metres ahead of the real car (+) / behind (-)
+  z: number; // lane
+  warn: number; // 0 cyan .. 1 red (real car ahead of the ghost = too fast)
+  time: number;
+}
+
+/** Rival cars ahead in the same lane. */
+export interface PackState {
+  x: number[]; // world x of each visible rival (absent = not drawn)
+  gap: number;
+  gaps: number; // 0..1 floor gap-marker opacity
 }
 
 /** Steering wheel state for one frame (see lib/wheelSpec.ts for the model). */
@@ -94,6 +122,7 @@ export interface WheelState {
   display: string;
   displayT: number; // seconds since the display mode last changed
   cues: Record<string, number>; // seconds since each cue_* mark (negative = not yet)
+  delta: number; // VSC delta in seconds (+ = slower than the target = safe)
   t: number; // beat-local seconds
   time: number; // global seconds
 }
@@ -215,6 +244,12 @@ const getWheelState = (ctx: BeatContext, frame: number, fps: number): WheelState
   const cues: Record<string, number> = {};
   for (const p of presses) if (p.id.startsWith("cue_")) cues[p.id] = t - p.at;
 
+  // VSC delta: a live value that wobbles, optionally moving between [from, to] over vscDeltaSec.
+  const [d0, d1] = beat.vscDelta ?? [0.42, 0.42];
+  const [s0, s1] = beat.vscDeltaSec ?? [0, ctx.length / fps];
+  const dk = smooth((t - s0) / Math.max(0.05, s1 - s0));
+  const delta = d0 + ((d1 ?? d0) - d0) * dk + 0.025 * Math.sin(frame * 0.11) + 0.012 * Math.sin(frame * 0.37);
+
   return {
     pose,
     hero,
@@ -231,9 +266,79 @@ const getWheelState = (ctx: BeatContext, frame: number, fps: number): WheelState
     display,
     displayT: t - displayAt,
     cues,
+    delta,
     t,
     time: frame / fps,
   };
+};
+
+const getPanelState = (ctx: BeatContext, frame: number, fps: number): PanelState => {
+  const { beat, prev, local } = ctx;
+  const t = local / fps;
+  const cur = beat.lightPanel ?? null;
+  const from = beat.lightPanelFrom !== undefined ? beat.lightPanelFrom : prev ? prev.lightPanel ?? null : cur;
+  const visible = springBetween(from != null ? 1 : 0, cur != null ? 1 : 0, local, fps, { damping: 14, stiffness: 150, mass: 0.7 }, 2);
+  const delay = beat.panelDelaySec ?? 0.12;
+  const switching = from != null && cur != null && from !== cur;
+  let mode: LightPanelMode = cur ?? from ?? "off";
+  let modeT = t + 10; // long-settled
+  if (switching) {
+    mode = t < delay ? from : cur;
+    modeT = t < delay ? t + 10 : t - delay;
+  } else if (from == null && cur != null) {
+    modeT = t;
+  }
+  return { visible, mode, modeT, time: frame / fps };
+};
+
+const getGhostState = (ctx: BeatContext, frame: number, fps: number): GhostState => {
+  const { beat, prev, local } = ctx;
+  const t = local / fps;
+  const b = (v: boolean | undefined) => (v ? 1 : 0);
+  // A beat with ghostOutSec ends with the ghost gone.
+  const prevEnd = prev ? (prev.ghostOutSec != null ? false : prev.ghostCar) : undefined;
+  const from = b(beat.ghostCarFrom ?? prevEnd ?? beat.ghostCar);
+  const to = b(beat.ghostCar);
+  const delay = beat.ghostDelaySec ?? 0.12;
+  let reveal = from + (to - from) * smooth((t - delay) / GHOST.sweepSec);
+  if (beat.ghostOutSec != null) reveal *= 1 - smooth((t - beat.ghostOutSec) / GHOST.sweepSec);
+  const x0 = beat.ghostXFrom ?? prev?.ghostX ?? beat.ghostX ?? 0;
+  const x1 = beat.ghostX ?? 0;
+  const moveDelay = Math.round((beat.ghostMoveDelaySec ?? 0.3) * fps);
+  const x = springBetween(x0, x1, local, fps, { damping: 20, stiffness: 38, mass: 1 }, moveDelay);
+  const z = beat.ghostZ ?? GHOST.laneZ;
+  const warn = z !== 0 ? smooth(-x / 0.8) : 0;
+  return { reveal, x, z, warn, time: frame / fps };
+};
+
+const getPackState = (ctx: BeatContext, fps: number): PackState => {
+  const { beat, prev, local } = ctx;
+  const t = local / fps;
+  const gap = beat.packGap ?? prev?.packGap ?? PACK.defaultGap;
+  const count = beat.packCars ?? 0;
+  const prevCount = prev ? prev.packCars ?? 0 : count;
+  const delay = beat.packDelaySec ?? 0;
+  const x: number[] = [];
+  for (let i = 0; i < 2; i++) {
+    const slot = gap * (i + 1);
+    const was = i < prevCount;
+    const is = i < count;
+    if (!was && !is) continue;
+    if (was && is) x.push(slot);
+    else if (is) {
+      // Catch up to a rival: it slides back into its slot from far ahead.
+      const p = spring({ frame: local - Math.round(delay * fps) - i * 4, fps, config: { damping: 18, stiffness: 55, mass: 1 } });
+      x.push(slot + (1 - p) * 30);
+    } else {
+      // Rival launches away (ease-in), e.g. at the green.
+      const dt = Math.max(0, t - delay - i * 0.08);
+      const off = 32 * Math.min(1, dt / 1.5) ** 2;
+      if (off < 31.5) x.push(slot + off);
+    }
+  }
+  const b = (v: boolean | undefined) => (v ? 1 : 0);
+  const gaps = springBetween(b(prev?.showGaps ?? beat.showGaps), b(beat.showGaps), local, fps, { damping: 20, stiffness: 90 }, 6);
+  return { x, gap, gaps };
 };
 
 const BASE_WHEEL_RATE = 7.5; // rad/s at speed 1 (kept well under the 10-spoke aliasing limit)
@@ -242,13 +347,14 @@ const cumulativeCache = new Map<string, { wheel: Float64Array; flow: Float64Arra
 const speedAt = (episode: Episode, frame: number, fps: number): number => {
   const ctx = getBeatContext(episode, frame);
   const cur = ctx.beat.speed ?? 1;
-  const prev = ctx.prev?.speed ?? cur;
-  return springBetween(prev, cur, ctx.local, fps);
+  const prev = ctx.beat.speedFrom ?? ctx.prev?.speed ?? cur;
+  const delay = Math.round((ctx.beat.speedDelaySec ?? 0) * fps);
+  return springBetween(prev, cur, ctx.local, fps, { damping: 24, stiffness: 70, mass: 1 }, delay);
 };
 
 const getCumulative = (episode: Episode, fps: number) => {
   const key = `${episode.slug}:${episode.durationInFrames}:${episode.beats.length}:${episode.beats
-    .map((b) => `${b.startFrame}-${b.speed ?? 1}`)
+    .map((b) => `${b.startFrame}-${b.speed ?? 1}-${b.speedFrom ?? ""}-${b.speedDelaySec ?? 0}`)
     .join(",")}`;
   const cached = cumulativeCache.get(key);
   if (cached) return cached;
@@ -326,5 +432,8 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     wheelAngle: cum.wheel[f],
     flowTime: cum.flow[f],
     wheel: getWheelState(ctx, frame, fps),
+    panel: getPanelState(ctx, frame, fps),
+    ghost: getGhostState(ctx, frame, fps),
+    pack: getPackState(ctx, fps),
   };
 };

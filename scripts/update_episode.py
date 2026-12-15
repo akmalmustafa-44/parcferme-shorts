@@ -22,6 +22,9 @@ BEAT_FIELDS = [
     "drsOpenFrom", "frontFlapOpenFrom", "flapDelaySec",
     "heroWheel", "heroWheelFrom", "wheelLift", "wheelMoveDelaySec", "wheelLiftDelaySec", "wheelPress", "wheelPressSec",
     "wheelDisplay", "calloutDy",
+    "vscDelta", "vscDeltaSec", "speedFrom", "speedDelaySec", "lightPanel", "lightPanelFrom", "panelDelaySec",
+    "ghostCar", "ghostCarFrom", "ghostDelaySec", "ghostOutSec", "ghostX", "ghostXFrom", "ghostZ", "ghostMoveDelaySec",
+    "packCars", "packGap", "packDelaySec", "showGaps",
 ]
 REQUIRED = ["cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "captionWords"]
 CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_closeup", "wheel_tire_closeup",
@@ -29,9 +32,14 @@ CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_c
            # Episode 4+: driver POV, cockpit, orbit, front-left hero and steering-wheel close-ups.
            "pov_cockpit", "cockpit_top", "orbit_high", "hero_left_low", "wheel_face", "wheel_orbit", "wheel_top",
            "wheel_back", "wheel_under", "wheel_macro", "wheel_3q_left", "wheel_3q_right", "wheel_dutch", "wheel_side",
-           "wheel_hub"}
+           "wheel_hub",
+           # Episode 5+: race-situation angles (LED light panel, ghost lane, rivals ahead).
+           "panel_hook", "chase_high", "nose_ground", "twin_lanes", "cockpit_shoulder", "lanes_top",
+           "cockpit_shoulder_left", "tcam", "helicopter", "gap_tele", "rear_low_center", "sweep_low", "pack_front",
+           "panel_low", "finale_wide"}
 WHEEL_CAMERAS = {c for c in CAMERAS if c.startswith("wheel_")}
 COMPOUNDS = {"soft", "medium", "hard", "intermediate", "wet"}
+PANEL_MODES = {"vsc", "sc", "green", "yellow", "red", "off", None}
 
 
 def validate(sb: dict) -> list[str]:
@@ -53,6 +61,11 @@ def validate(sb: dict) -> list[str]:
             problems.append(f"beat {b.get('id')}: captionWords should be 2-4 words, got {words}")
         if b.get("calloutLabel") and not b.get("calloutTarget"):
             problems.append(f"beat {b.get('id')}: calloutLabel needs a calloutTarget")
+        for k in ("lightPanel", "lightPanelFrom"):
+            if b.get(k) not in PANEL_MODES:
+                problems.append(f"beat {b.get('id')}: unknown {k} {b.get(k)!r}")
+        if b.get("calloutTarget") == "ghost_car" and not (b.get("ghostCar") or b.get("ghostCarFrom")):
+            problems.append(f"beat {b.get('id')}: ghost_car callout but no ghostCar in this beat")
         if b.get("cameraPreset") in WHEEL_CAMERAS and not b.get("heroWheel"):
             problems.append(f"beat {b.get('id')}: {b.get('cameraPreset')} frames the hero wheel; set heroWheel: true")
     for a, b in zip(beats, beats[1:]):

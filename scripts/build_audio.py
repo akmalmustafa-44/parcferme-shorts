@@ -14,6 +14,10 @@ under the voiceover:
   * card    soft rise when an info card slides in
   * click   steering-wheel presses (wheelPress / wheelPressSec): button tick, rotary detents,
             paddle snap, shift-light beeps, quick-release clack
+  * chime   LED light panel switching (lightPanel): two-tone alert for VSC/SC, rising for green
+  * holo    hologram ghost car materialising / dissolving (ghostCar, ghostOutSec)
+  * spool   speed changes on screen (speedFrom -> speed): engine winding down or launching
+  * warn    VSC delta going negative (ghostX crossing behind, or vscDelta crossing zero)
   * music   optional bed (audio/music_bed.mp3 or --music), levelled against the voice
             (--music-db, default -9 dB) and ducked a further --music-duck-db under speech
 
@@ -225,6 +229,51 @@ def wheel_press_times(b: dict) -> list[tuple[str, float]]:
     return [(c, secs[i] if i < len(secs) else 0.45 + 0.5 * i) for i, c in enumerate(b.get("wheelPress") or [])]
 
 
+def beeps(freqs: list[float], step: float = 0.13, tone: float = 0.1, harm: float = 0.25) -> np.ndarray:
+    """Short clean sine beeps in sequence (panel chime, delta warning)."""
+    n = int((step * (len(freqs) - 1) + tone + 0.12) * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for i, f in enumerate(freqs):
+        tt = t - i * step
+        on = (tt >= 0) & (tt < tone + 0.12)
+        env = np.clip(tt / 0.004, 0, 1) * np.where(tt < tone, 1.0, np.exp(-(tt - tone) / 0.03))
+        out += on * env * (np.sin(2 * np.pi * f * tt) + harm * np.sin(2 * np.pi * 2 * f * tt))
+    out /= np.max(np.abs(out)) + 1e-9
+    return pan_stereo(out, 0.0)
+
+
+def holo_sweep(dur: float = 0.75, rising: bool = True) -> np.ndarray:
+    """Hologram build / dissolve: glittery band-passed noise sweeping up (or down) plus a soft tone."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    u = np.clip(t / dur, 0, 1)
+    k = u if rising else 1 - u
+    fc = 900 * (9 ** k)
+    noise = svf_bandpass(RNG.standard_normal(n), fc, q=6.0)
+    glitter = np.sin(2 * np.pi * (1800 + 2600 * k) * t) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 38 * t)))
+    env = np.sin(np.pi * u) ** 1.5
+    mono = (noise / (np.max(np.abs(noise)) + 1e-9) + 0.25 * glitter) * env
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, np.linspace(-0.4, 0.4, n) if rising else np.linspace(0.4, -0.4, n))
+
+
+def spool(f0: float, f1: float, dur: float = 1.1) -> np.ndarray:
+    """Engine note gliding from f0 to f1 Hz (slow-down or launch): buzzy harmonics, low-passed."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    u = np.clip(t / dur, 0, 1)
+    f = f0 * (f1 / f0) ** (u ** 0.7)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    mono = sum((0.8 ** h) * np.sin(h * ph) for h in range(1, 9))
+    b, a = signal.butter(2, 1800 / (SR / 2), "low")
+    mono = signal.lfilter(b, a, mono)
+    env = np.clip(t / 0.04, 0, 1) * np.clip((dur - t) / 0.35, 0, 1)
+    mono = mono * env
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
 def card_rise(dur: float = 0.42) -> np.ndarray:
     n = int(dur * SR)
     t = np.arange(n) / SR
@@ -369,6 +418,56 @@ def main() -> int:
             at = t["start"] + CARD_DELAY_FRAMES / fps
             place(sfx, card_rise(), at, -20 + g)
             events.append((at, "card"))
+        beat_t0 = t["startFrame"] / fps
+        prev = beats[i - 1] if i > 0 else None
+        # LED light panel: chime when it switches mode or pops in showing a mode (mirrors timeline.ts).
+        cur_panel = b.get("lightPanel")
+        from_panel = b["lightPanelFrom"] if "lightPanelFrom" in b else (prev.get("lightPanel") if prev else cur_panel)
+        panel_at = None
+        if cur_panel and from_panel and from_panel != cur_panel:
+            panel_at = beat_t0 + b.get("panelDelaySec", 0.12)
+        elif cur_panel and (not from_panel or i == 0) and cur_panel != "off":
+            panel_at = beat_t0 + 0.1
+        if panel_at is not None:
+            freqs = [988.0, 1319.0, 1760.0] if cur_panel == "green" else [1175.0, 880.0, 1175.0, 880.0]
+            place(sfx, beeps(freqs, step=0.11, tone=0.08), panel_at, -21 + g)
+            events.append((panel_at, "chime"))
+        # Hologram ghost car: build / dissolve sweeps.
+        prev_ghost = None
+        if prev is not None:
+            prev_ghost = False if prev.get("ghostOutSec") is not None else bool(prev.get("ghostCar"))
+        g_from = b.get("ghostCarFrom", prev_ghost if prev_ghost is not None else b.get("ghostCar"))
+        if bool(g_from) != bool(b.get("ghostCar")):
+            at = beat_t0 + b.get("ghostDelaySec", 0.12)
+            place(sfx, holo_sweep(rising=bool(b.get("ghostCar"))), at, -19 + g)
+            events.append((at, "holo"))
+        if b.get("ghostCar") and b.get("ghostOutSec") is not None:
+            at = beat_t0 + b["ghostOutSec"]
+            place(sfx, holo_sweep(rising=False), at, -19 + g)
+            events.append((at, "holo"))
+        # Speed changes you can see: engine winds down or launches.
+        s_from = b.get("speedFrom", prev.get("speed", 1) if prev else b.get("speed", 1))
+        s_to = b.get("speed", 1)
+        if abs(s_to - s_from) >= 0.5 and (b.get("speedFrom") is not None or b.get("speedDelaySec")):
+            at = beat_t0 + b.get("speedDelaySec", 0.0)
+            clip = spool(150.0, 62.0, 1.3) if s_to < s_from else spool(70.0, 210.0, 1.2)
+            place(sfx, clip, at, -21 + g)
+            events.append((at, "spool"))
+        # Delta goes negative: the ghost (target) falls behind, or the wheel delta crosses zero.
+        x0 = b.get("ghostXFrom", prev.get("ghostX", 0) if prev else b.get("ghostX", 0))
+        if b.get("ghostCar") and b.get("ghostZ", -2.7) != 0 and x0 >= 0 > b.get("ghostX", 0):
+            at = beat_t0 + b.get("ghostMoveDelaySec", 0.3) + 0.3
+            place(sfx, beeps([1568.0, 1568.0], step=0.12, tone=0.07), at, -21 + g)
+            events.append((at, "warn"))
+        vd = b.get("vscDelta")
+        if vd and len(vd) == 2 and vd[0] >= 0 > vd[1]:
+            s0, s1 = (b.get("vscDeltaSec") or [0.0, t["end"] - t["start"]])[:2]
+            u = np.linspace(0, 1, 400)
+            k = u * u * (3 - 2 * u)
+            cross = u[np.argmax(vd[0] + (vd[1] - vd[0]) * k < 0)]
+            at = beat_t0 + s0 + (s1 - s0) * float(cross)
+            place(sfx, beeps([1568.0, 1568.0], step=0.12, tone=0.07), at, -21 + g)
+            events.append((at, "warn"))
 
     gain = duck_curve(vo_bus.mean(axis=1), args.duck_db)[:, None]
     mix = vo_bus + sfx * gain

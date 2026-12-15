@@ -1,375 +1,352 @@
 {
-  "slug": "f1-steering-wheel-buttons",
-  "title": "What Do All the Buttons on an F1 Steering Wheel Do?",
-  "topic": "STEERING WHEEL",
-  "theme": "light",
+  "slug": "f1-virtual-safety-car",
+  "title": "What Is F1's Virtual Safety Car? (There's No Car)",
+  "topic": "VIRTUAL SAFETY CAR",
+  "theme": "carbon",
   "fps": 60,
   "width": 1080,
   "height": 1920,
   "beats": [
     {
       "id": 1,
-      "durationSec": 3.2,
-      "voLine": "See this wheel? Over twenty buttons, dials and paddles.",
-      "cameraPreset": "wheel_orbit",
+      "durationSec": 3.0,
+      "voLine": "See that VSC sign?",
+      "cameraPreset": "panel_hook",
       "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": null,
-      "captionWords": [
-        "OVER",
-        "*20*",
-        "CONTROLS"
-      ],
-      "theme": "carbon",
-      "heroWheel": true,
-      "heroWheelFrom": true,
-      "wheelPress": [
-        "btn_radio",
-        "btn_pit",
-        "btn_drink",
-        "btn_overtake",
-        "rotary_left",
-        "rotary_right",
-        "paddle_shift"
-      ],
-      "wheelPressSec": [
-        1.76,
-        1.88,
-        2.0,
-        2.12,
-        2.29,
-        2.42,
-        2.95
-      ],
-      "wheelDisplay": "gear"
-    },
-    {
-      "id": 2,
-      "durationSec": 3.2,
-      "voLine": "Drivers use them at 300 kilometres an hour.",
-      "cameraPreset": "pov_cockpit",
-      "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": true,
       "glowBrakes": false,
       "calloutLabel": null,
       "captionWords": [
-        "AT",
-        "*300*",
-        "KM/H"
+        "SEE",
+        "THAT",
+        "*VSC*",
+        "SIGN?"
       ],
-      "heroWheel": false,
-      "speed": 1.6,
-      "theme": "carbon",
-      "wheelPress": [
-        "paddle_shift"
-      ],
-      "wheelPressSec": [
-        1.33
-      ]
-    },
-    {
-      "id": 3,
-      "durationSec": 3.2,
-      "voLine": "Up top, shift lights flash when to change gear.",
-      "cameraPreset": "wheel_top",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "SHIFT LIGHTS",
-      "captionWords": [
-        "*SHIFT*",
-        "LIGHTS"
-      ],
-      "heroWheel": true,
-      "wheelPress": [
-        "shift_lights"
-      ],
-      "calloutTarget": "wheel_shift_lights",
-      "theme": "carbon",
-      "wheelPressSec": [
-        1.47
-      ]
-    },
-    {
-      "id": 4,
-      "durationSec": 3.2,
-      "voLine": "Behind it, paddles shift gears in milliseconds.",
-      "cameraPreset": "wheel_back",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "SHIFT PADDLES",
-      "captionWords": [
-        "*MILLISECOND*",
-        "SHIFTS"
-      ],
-      "heroWheel": true,
-      "wheelPress": [
-        "paddle_shift",
-        "paddle_shift",
-        "paddle_shift"
-      ],
-      "calloutTarget": "paddle_shift",
-      "wheelPressSec": [
-        0.84,
-        1.27,
-        2.14
-      ]
-    },
-    {
-      "id": 5,
-      "durationSec": 3.2,
-      "voLine": "The lower paddles are the clutch, for race starts.",
-      "cameraPreset": "wheel_under",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "CLUTCH PADDLES",
-      "captionWords": [
-        "*CLUTCH*",
-        "FOR",
-        "STARTS"
-      ],
-      "heroWheel": true,
-      "wheelPress": [
-        "paddle_clutch",
-        "paddle_clutch"
-      ],
-      "calloutTarget": "paddle_clutch",
-      "wheelPressSec": [
-        1.39,
-        2.45
-      ]
-    },
-    {
-      "id": 6,
-      "durationSec": 3.2,
-      "voLine": "The screen shows gear, lap time and warnings.",
-      "cameraPreset": "wheel_macro",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "LIVE DISPLAY",
-      "captionWords": [
-        "GEAR",
-        "LAP",
-        "*WARNINGS*"
-      ],
-      "theme": "carbon",
-      "heroWheel": true,
-      "wheelDisplay": "dash",
-      "calloutTarget": "wheel_display",
-      "wheelPress": [
-        "cue_warning"
-      ],
-      "wheelPressSec": [
-        2.54
-      ],
-      "calloutDy": 340
-    },
-    {
-      "id": 7,
-      "durationSec": 3.2,
-      "voLine": "One button caps speed at the pit lane limit.",
-      "cameraPreset": "wheel_3q_right",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "PIT LIMITER",
-      "captionWords": [
-        "*PIT*",
-        "LIMITER"
-      ],
-      "heroWheel": true,
-      "wheelPress": [
-        "btn_pit"
-      ],
-      "calloutTarget": "btn_pit",
       "highlightColor": "#FFC21A",
-      "wheelPressSec": [
-        1.6
-      ]
+      "theme": "carbon",
+      "speed": 1.5,
+      "lightPanel": "vsc",
+      "lightPanelFrom": "vsc"
     },
     {
-      "id": 8,
-      "durationSec": 3.2,
-      "voLine": "One talks to the team. One pumps a drink.",
-      "cameraPreset": "wheel_3q_left",
+      "id": 2,
+      "durationSec": 3.0,
+      "voLine": "Every F1 car just slowed down.",
+      "cameraPreset": "sweep_low",
       "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "TEAM RADIO",
-      "captionWords": [
-        "*RADIO*",
-        "&",
-        "*DRINK*"
-      ],
-      "heroWheel": true,
-      "wheelPress": [
-        "btn_radio",
-        "btn_drink"
-      ],
-      "calloutTarget": "btn_radio",
-      "wheelPressSec": [
-        0.4,
-        1.74
-      ]
-    },
-    {
-      "id": 9,
-      "durationSec": 3.2,
-      "voLine": "Rotary dials tune brake balance and the differential.",
-      "cameraPreset": "wheel_dutch",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "ROTARY DIALS",
-      "captionWords": [
-        "BRAKE",
-        "*BALANCE*"
-      ],
-      "heroWheel": true,
-      "wheelPress": [
-        "rotary_left",
-        "rotary_left",
-        "rotary_right",
-        "rotary_right"
-      ],
-      "calloutTarget": "rotary_left",
-      "wheelPressSec": [
-        1.22,
-        1.48,
-        2.4,
-        2.62
-      ]
-    },
-    {
-      "id": 10,
-      "durationSec": 3.2,
-      "voLine": "Top drivers tweak them several times a lap.",
-      "cameraPreset": "orbit_high",
-      "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": true,
       "calloutLabel": null,
       "captionWords": [
-        "SEVERAL",
-        "TIMES",
-        "A",
-        "*LAP*"
+        "EVERY CAR",
+        "*SLOWS DOWN*"
       ],
-      "heroWheel": false,
-      "speed": 1.4
+      "highlightColor": "#FFC21A",
+      "theme": "carbon",
+      "speedFrom": 1.5,
+      "speed": 0.42,
+      "speedDelaySec": 1.75,
+      "lightPanel": "vsc"
     },
     {
-      "id": 11,
-      "durationSec": 2.0,
-      "voLine": "Chasing in 2026?",
-      "cameraPreset": "pov_cockpit",
+      "id": 3,
+      "durationSec": 3.0,
+      "voLine": "VSC means Virtual Safety Car. But there's no car.",
+      "cameraPreset": "chase_high",
       "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": true,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "VIRTUAL CAR",
+      "captionWords": [
+        "VIRTUAL",
+        "=",
+        "*NO CAR*"
+      ],
+      "highlightColor": "#38D9FF",
+      "theme": "carbon",
+      "speed": 0.42,
+      "ghostCar": true,
+      "ghostCarFrom": false,
+      "ghostDelaySec": 1.45,
+      "ghostOutSec": 3.3,
+      "ghostX": 7.5,
+      "ghostXFrom": 7.5,
+      "ghostZ": 0,
+      "calloutTarget": "ghost_car"
+    },
+    {
+      "id": 4,
+      "durationSec": 3.0,
+      "voLine": "Since 2015, it slows the race so marshals can work.",
+      "cameraPreset": "nose_ground",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
       "glowBrakes": false,
       "calloutLabel": null,
       "captionWords": [
-        "CHASING",
-        "IN",
-        "*2026?*"
+        "SINCE",
+        "*2015*"
       ],
+      "theme": "light",
+      "speed": 0.42,
+      "infoCard": {
+        "type": "stat",
+        "value": "2015",
+        "label": "To protect track marshals"
+      }
+    },
+    {
+      "id": 5,
+      "durationSec": 3.0,
+      "voLine": "Every driver must stay slower than a set target time.",
+      "cameraPreset": "twin_lanes",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "TARGET PACE",
+      "captionWords": [
+        "STAY",
+        "*SLOWER*"
+      ],
+      "highlightColor": "#38D9FF",
       "theme": "carbon",
-      "heroWheel": false,
-      "speed": 1.6
+      "speed": 0.42,
+      "ghostCar": true,
+      "ghostCarFrom": false,
+      "ghostDelaySec": 0.1,
+      "ghostX": 0.9,
+      "ghostXFrom": 0.9,
+      "calloutTarget": "ghost_car"
+    },
+    {
+      "id": 6,
+      "durationSec": 3.0,
+      "voLine": "The steering wheel shows a live delta to that target.",
+      "cameraPreset": "cockpit_shoulder",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "LIVE",
+        "*DELTA*"
+      ],
+      "highlightColor": "#22E36B",
+      "theme": "carbon",
+      "speed": 0.42,
+      "ghostCar": true,
+      "ghostX": 0.9,
+      "wheelDisplay": "vsc",
+      "vscDelta": [
+        0.62,
+        0.48
+      ]
+    },
+    {
+      "id": 7,
+      "durationSec": 3.0,
+      "voLine": "Positive? You're safe. Negative? You're too fast.",
+      "cameraPreset": "lanes_top",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "STAY",
+        "*POSITIVE*"
+      ],
+      "highlightColor": "#22E36B",
+      "theme": "carbon",
+      "speed": 0.42,
+      "ghostCar": true,
+      "ghostX": -1.5,
+      "ghostXFrom": 0.9,
+      "ghostMoveDelaySec": 1.85,
+      "wheelDisplay": "vsc"
+    },
+    {
+      "id": 8,
+      "durationSec": 3.0,
+      "voLine": "Too fast, and the stewards can hand you a penalty.",
+      "cameraPreset": "cockpit_shoulder_left",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "TOO FAST",
+        "=",
+        "*PENALTY*"
+      ],
+      "highlightColor": "#FF3B3B",
+      "theme": "carbon",
+      "speed": 0.42,
+      "ghostCar": true,
+      "ghostX": -1.5,
+      "wheelDisplay": "vsc",
+      "vscDelta": [
+        -0.21,
+        -0.34
+      ]
+    },
+    {
+      "id": 9,
+      "durationSec": 3.0,
+      "voLine": "Overtaking is banned, so the running order freezes.",
+      "cameraPreset": "tcam",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "NO",
+        "*OVERTAKING*"
+      ],
+      "theme": "light",
+      "speed": 0.42,
+      "ghostCar": false,
+      "ghostX": -1.5,
+      "packCars": 2,
+      "packGap": 8.8
+    },
+    {
+      "id": 10,
+      "durationSec": 3.0,
+      "voLine": "And unlike a real Safety Car, nobody bunches up.",
+      "cameraPreset": "helicopter",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "NOBODY",
+        "*BUNCHES UP*"
+      ],
+      "theme": "light",
+      "speed": 0.42,
+      "packCars": 2,
+      "packGap": 8.8
+    },
+    {
+      "id": 11,
+      "durationSec": 3.0,
+      "voLine": "The gaps between cars stay roughly the same.",
+      "cameraPreset": "gap_tele",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "SAME GAP",
+      "captionWords": [
+        "SAME",
+        "*GAPS*"
+      ],
+      "theme": "light",
+      "speed": 0.42,
+      "packCars": 2,
+      "showGaps": true,
+      "calloutTarget": "pack_gap",
+      "packGap": 8.8
     },
     {
       "id": 12,
       "durationSec": 3.0,
-      "voLine": "An overtake button adds extra electric power.",
-      "cameraPreset": "wheel_face",
+      "voLine": "The secret? Pit now, and you lose far less time.",
+      "cameraPreset": "rear_low_center",
       "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "OVERTAKE MODE",
-      "captionWords": [
-        "*OVERTAKE*",
-        "BOOST"
-      ],
-      "theme": "carbon",
-      "heroWheel": true,
-      "wheelPress": [
-        "btn_overtake"
-      ],
-      "speed": 1.6,
-      "calloutTarget": "btn_overtake",
-      "highlightColor": "#C04BFF",
-      "wheelPressSec": [
-        0.9
-      ]
-    },
-    {
-      "id": 13,
-      "durationSec": 3.2,
-      "voLine": "Each grip is moulded to the driver's hands.",
-      "cameraPreset": "wheel_side",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "MOULDED GRIP",
-      "captionWords": [
-        "*CUSTOM*",
-        "GRIPS"
-      ],
-      "heroWheel": true,
-      "calloutTarget": "wheel_grip"
-    },
-    {
-      "id": 14,
-      "durationSec": 3.2,
-      "voLine": "Quick release: drivers must get out in five seconds.",
-      "cameraPreset": "wheel_hub",
-      "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": false,
       "calloutLabel": null,
       "captionWords": [
-        "*5 SECONDS*",
-        "TO EXIT"
+        "PIT",
+        "*NOW*"
       ],
-      "heroWheel": true,
+      "theme": "light",
+      "speed": 0.42,
+      "packCars": 2,
       "infoCard": {
-        "type": "stat",
-        "value": "5s",
-        "label": "to jump out of the car"
+        "type": "bar_compare",
+        "title": "Pit stop: time lost",
+        "bars": [
+          {
+            "label": "Green flag",
+            "value": 1.0,
+            "color": "#FF3B3B"
+          },
+          {
+            "label": "Under VSC",
+            "value": 0.55,
+            "color": "#FFC21A"
+          }
+        ]
       },
-      "theme": "carbon",
-      "wheelPress": [
-        "quick_release"
+      "packGap": 8.8
+    },
+    {
+      "id": 13,
+      "durationSec": 3.0,
+      "voLine": "Rivals are crawling, so teams call it a cheap stop.",
+      "cameraPreset": "pack_front",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "A",
+        "*CHEAP*",
+        "STOP"
       ],
-      "wheelPressSec": [
-        0.45
-      ]
+      "theme": "light",
+      "speed": 0.32,
+      "packCars": 2,
+      "packGap": 8.8
+    },
+    {
+      "id": 14,
+      "durationSec": 3.0,
+      "voLine": "Then \"VSC ending\" flashes. Seconds later, it's green.",
+      "cameraPreset": "panel_low",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "captionWords": [
+        "VSC ENDING",
+        "→",
+        "*GREEN*"
+      ],
+      "highlightColor": "#22E36B",
+      "theme": "carbon",
+      "speed": 1.5,
+      "speedFrom": 0.32,
+      "speedDelaySec": 3.62,
+      "lightPanel": "green",
+      "lightPanelFrom": "vsc",
+      "panelDelaySec": 3.62,
+      "packCars": 0,
+      "packDelaySec": 3.62
     },
     {
       "id": 15,
-      "durationSec": 3.2,
-      "voLine": "Now you know what those buttons do. Follow Parc Fermé!",
-      "cameraPreset": "hero_left_low",
+      "durationSec": 3.0,
+      "voLine": "Invisible car, very real rules. Follow Parc Fermé!",
+      "cameraPreset": "finale_wide",
       "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
+      "tireCompound": "medium",
+      "showAirflow": true,
       "glowBrakes": false,
       "calloutLabel": null,
       "captionWords": [
@@ -377,8 +354,13 @@
         "*PARC FERMÉ*"
       ],
       "theme": "carbon",
-      "heroWheel": false,
-      "speed": 1.2
+      "speed": 1.5,
+      "lightPanel": "green",
+      "ghostCar": true,
+      "ghostCarFrom": false,
+      "ghostDelaySec": 0.15,
+      "ghostX": 0.6,
+      "ghostXFrom": 0.6
     }
   ]
 }
