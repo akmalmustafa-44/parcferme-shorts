@@ -1,37 +1,37 @@
-# What Actually Happened When an F1 Driver Pressed DRS?
+# How Does a 1.6L F1 Engine Make 1,000 Horsepower?
 
-- **Pillar:** DRS Mechanics
-- **Slug:** `f1-drs-explained`
-- **Hook (0-2s, on screen: rear-wing close-up, the DRS flap snaps open):** "See that flap snap open? That was DRS."
-- **Length:** 128 words, ~50s spoken
+- **Pillar:** 1.6L V6 Hybrid Engine
+- **Slug:** `f1-engine-1000hp`
+- **Hook (0-2s, on screen: rear three-quarter of the engine cover and airbox, "1.6L V6 TURBO" callout):** "See this engine cover? Under it: just 1.6 litres."
+- **Length:** 124 words, ~51s spoken
 
 ## Script
 
-See that flap snap open? That was DRS.
-From 2011 to 2025, it was F1's overtaking weapon.
-Press the button, and the rear wing's top flap lifts.
-An 85-millimetre slot opens, and air rushes through.
-Less drag means around ten kilometres an hour more.
-The catch? You had to be chasing.
-Within one second of them at the detection point.
-And only on marked straights, called DRS zones.
-Touch the brakes, and the flap slams shut.
-Why shut? The flap makes downforce for corners.
-Open mid-corner, the rear would lose grip.
-In 2026, DRS is gone. Active aero replaced it.
-Front and rear wings open on straights, for everyone.
-Within a second? You get an electric overtake boost.
-Now you know what that flap does. Follow Parc Fermé!
+See this engine cover? Under it: just 1.6 litres.
+A turbo V6, about the size of a family car's.
+Yet the power unit makes around 1,000 horsepower.
+The secret? Since 2026, it's nearly half electric.
+The V6 burns fuel for roughly half the power.
+An electric motor, the MGU-K, adds the rest.
+Up to 350 kilowatts, nearly triple the old limit.
+Where does that electricity come from? Braking.
+Every time the driver brakes, it harvests energy.
+That charges the battery for the next straight.
+The old MGU-H, recycling turbo heat, is gone.
+And the fuel is now fully sustainable.
+So every lap becomes an energy battle.
+Run the battery flat, and you're a sitting duck.
+Now you know what's under there. Follow Parc Fermé!
 
 ## Fact check
 
-- DRS (Drag Reduction System) was introduced in 2011 and used through the 2025 season. ✔
-- The driver activated it with a steering-wheel button; the rear wing's upper flap pivoted up, opening the slot between the two elements. ✔
-- Since 2019 the maximum DRS slot gap has been 85 mm (up from 65 mm). ✔
-- Opening the flap cuts drag (and rear downforce); the typical top-speed gain is around 10-12 km/h, track-dependent ("around ten" is the conservative end). ✔
-- Eligibility: within one second of the car ahead at the DRS detection point (in races; free use in practice/qualifying is not claimed). ✔
-- Usable only in designated DRS zones on straights. ✔
-- The flap closes automatically when the driver brakes (or presses the button again). ✔
-- The flap's job in corners is rear downforce; opening it mid-corner would cost rear grip, which is why it is shut on braking. ✔
-- From 2026 DRS is replaced by active aerodynamics: front and rear wing elements open on designated straights ("Straight Mode") for all drivers, closing for corners ("Corner Mode"). ✔
-- From 2026 a driver within one second of the car ahead at the detection point gets an extra electrical-energy overtake boost ("Overtake Mode"). ✔
+- The 2026 F1 power unit is still a 1.6-litre turbocharged V6 hybrid. ✔
+- 1.6 litres is in the range of a typical family car engine (comparison kept as "about the size of"). ✔
+- Combined output: roughly 400 kW combustion + 350 kW MGU-K ≈ 750 kW ≈ 1,000 hp ("around"). ✔
+- 2026 split is close to 50/50 combustion/electric ("nearly half electric", "roughly half the power"). ✔
+- The MGU-K (Motor Generator Unit-Kinetic) is the electric motor-generator on the crankshaft. ✔
+- MGU-K power limit rises to 350 kW in 2026, from 120 kW in 2014-2025 (x2.9, "nearly triple"). ✔
+- The MGU-K harvests energy under braking and stores it in the battery (Energy Store) for deployment. ✔
+- The MGU-H (recovered energy from exhaust heat via the turbocharger) is removed from 2026. ✔
+- From 2026 F1 cars run on 100% advanced sustainable fuel. ✔
+- With half the power electric, energy management each lap is central; a depleted battery leaves a car slow on the straights. ✔

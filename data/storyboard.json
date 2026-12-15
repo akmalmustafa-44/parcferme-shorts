@@ -1,7 +1,7 @@
 {
-  "slug": "f1-drs-explained",
-  "title": "What Actually Happened When an F1 Driver Pressed DRS?",
-  "topic": "DRS MECHANICS",
+  "slug": "f1-engine-1000hp",
+  "title": "How Does a 1.6L F1 Engine Make 1,000 Horsepower?",
+  "topic": "HYBRID ENGINE",
   "theme": "light",
   "fps": 60,
   "width": 1080,
@@ -10,272 +10,204 @@
     {
       "id": 1,
       "durationSec": 3.0,
-      "voLine": "See that flap snap open? That was DRS.",
-      "cameraPreset": "rear_drs_closeup",
-      "drsOpen": true,
-      "tireCompound": "soft",
+      "voLine": "See this engine cover? Under it: just 1.6 litres.",
+      "cameraPreset": "rear_3q",
+      "drsOpen": false,
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "DRS FLAP",
-      "calloutTarget": "drs_flap",
+      "calloutLabel": "1.6L V6 TURBO",
+      "calloutTarget": "airbox",
       "captionWords": [
-        "SEE",
-        "THAT",
-        "*FLAP?*"
+        "JUST",
+        "*1.6 LITRES*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
-      "speed": 0.9,
-      "drsOpenFrom": false,
-      "flapDelaySec": 1.05
+      "speed": 0.9
     },
     {
       "id": 2,
-      "durationSec": 3.2,
-      "voLine": "From 2011 to 2025, it was F1's overtaking weapon.",
+      "durationSec": 3.0,
+      "voLine": "A turbo V6, about the size of a family car's.",
       "cameraPreset": "hero_3q",
       "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "TURBO V6",
+      "calloutTarget": "engine_cover_fin",
+      "captionWords": [
+        "*FAMILY-CAR*",
+        "SIZED"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#E10600",
+      "speed": 1.0
+    },
+    {
+      "id": 3,
+      "durationSec": 3.0,
+      "voLine": "Yet the power unit makes around 1,000 horsepower.",
+      "cameraPreset": "low_front",
+      "drsOpen": false,
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": false,
       "calloutLabel": null,
       "calloutTarget": null,
       "captionWords": [
-        "*OVERTAKING*",
-        "WEAPON"
+        "AROUND",
+        "*1000 HP*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
       "speed": 1.0,
       "infoCard": {
         "type": "stat",
-        "value": "15",
-        "label": "seasons of DRS, 2011-2025"
+        "value": "1000",
+        "label": "horsepower, V6 + electric combined"
       }
-    },
-    {
-      "id": 3,
-      "durationSec": 3.2,
-      "voLine": "Press the button, and the rear wing's top flap lifts.",
-      "cameraPreset": "rear_3q",
-      "drsOpen": true,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "UPPER FLAP LIFTS",
-      "calloutTarget": "drs_flap",
-      "captionWords": [
-        "THE",
-        "*TOP FLAP*",
-        "LIFTS"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.1
     },
     {
       "id": 4,
       "durationSec": 3.0,
-      "voLine": "An 85-millimetre slot opens, and air rushes through.",
+      "voLine": "The secret? Since 2026, it's nearly half electric.",
       "cameraPreset": "side_aero",
-      "drsOpen": true,
-      "tireCompound": "soft",
-      "showAirflow": true,
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "85MM SLOT GAP",
-      "calloutTarget": "drs_flap",
+      "calloutLabel": "HYBRID POWER UNIT",
+      "calloutTarget": "engine_cover_fin",
       "captionWords": [
-        "*85MM*",
-        "SLOT",
-        "GAP"
+        "NEARLY",
+        "HALF",
+        "*ELECTRIC*"
       ],
       "captionPosition": "top",
       "highlightColor": "#00B8D9",
-      "speed": 1.3
+      "speed": 1.1
     },
     {
       "id": 5,
       "durationSec": 3.0,
-      "voLine": "Less drag means around ten kilometres an hour more.",
+      "voLine": "The V6 burns fuel for roughly half the power.",
       "cameraPreset": "top_down",
-      "drsOpen": true,
-      "tireCompound": "soft",
+      "drsOpen": false,
+      "tireCompound": "medium",
       "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "LESS DRAG",
-      "calloutTarget": "rear_wing",
+      "calloutLabel": "COMBUSTION ~50%",
+      "calloutTarget": "airbox",
       "captionWords": [
-        "LESS",
-        "DRAG",
-        "*+10 KM/H*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 1.6
-    },
-    {
-      "id": 6,
-      "durationSec": 2.6,
-      "voLine": "The catch? You had to be chasing.",
-      "cameraPreset": "rear_3q",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": null,
-      "calloutTarget": null,
-      "captionWords": [
-        "THE",
-        "*CATCH?*"
+        "*FUEL*",
+        "=",
+        "HALF"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
       "speed": 1.2
     },
     {
-      "id": 7,
-      "durationSec": 3.2,
-      "voLine": "Within one second of them at the detection point.",
-      "cameraPreset": "low_front",
+      "id": 6,
+      "durationSec": 3.0,
+      "voLine": "An electric motor, the MGU-K, adds the rest.",
+      "cameraPreset": "rear_3q",
       "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "MGU-K",
+      "calloutTarget": "sidepod",
+      "captionWords": [
+        "*MGU-K*",
+        "ADDS",
+        "THE REST"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#00B8D9",
+      "speed": 1.1
+    },
+    {
+      "id": 7,
+      "durationSec": 3.0,
+      "voLine": "Up to 350 kilowatts, nearly triple the old limit.",
+      "cameraPreset": "hero_3q",
+      "drsOpen": false,
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": false,
       "calloutLabel": null,
       "calloutTarget": null,
       "captionWords": [
-        "WITHIN",
-        "*1 SECOND*"
+        "*350 KW*",
+        "ELECTRIC"
       ],
       "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.0,
+      "highlightColor": "#00B8D9",
+      "speed": 1.2,
       "infoCard": {
         "type": "stat",
-        "value": "1s",
-        "label": "max gap at the detection point"
+        "value": "350",
+        "label": "kW electric, up from 120 kW"
       }
     },
     {
       "id": 8,
       "durationSec": 3.0,
-      "voLine": "And only on marked straights, called DRS zones.",
-      "cameraPreset": "top_down",
-      "drsOpen": true,
-      "tireCompound": "soft",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "DRS ZONE ONLY",
-      "calloutTarget": "rear_wing",
-      "captionWords": [
-        "ONLY",
-        "IN",
-        "*DRS ZONES*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 1.5
-    },
-    {
-      "id": 9,
-      "durationSec": 3.0,
-      "voLine": "Touch the brakes, and the flap slams shut.",
-      "cameraPreset": "rear_drs_closeup",
+      "voLine": "Where does that electricity come from? Braking.",
+      "cameraPreset": "wheel_tire_closeup",
       "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": true,
-      "calloutLabel": "CLOSES ON BRAKING",
-      "calloutTarget": "drs_flap",
+      "calloutLabel": "BRAKING",
+      "calloutTarget": "brake_fl",
       "captionWords": [
-        "BRAKES",
-        "=",
-        "*SHUT*"
+        "FROM",
+        "*BRAKING*"
       ],
       "captionPosition": "top",
       "highlightColor": "#FF6A00",
       "speed": 0.8,
-      "theme": "carbon",
-      "drsOpenFrom": true,
-      "flapDelaySec": 1.8
+      "theme": "carbon"
+    },
+    {
+      "id": 9,
+      "durationSec": 3.0,
+      "voLine": "Every time the driver brakes, it harvests energy.",
+      "cameraPreset": "rear_3q",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": true,
+      "calloutLabel": "ENERGY HARVEST",
+      "calloutTarget": "tire_rl",
+      "captionWords": [
+        "BRAKE",
+        "=",
+        "*CHARGE*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#FF6A00",
+      "speed": 0.9,
+      "theme": "carbon"
     },
     {
       "id": 10,
       "durationSec": 3.0,
-      "voLine": "Why shut? The flap makes downforce for corners.",
+      "voLine": "That charges the battery for the next straight.",
       "cameraPreset": "side_aero",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "DOWNFORCE",
-      "calloutTarget": "rear_wing",
-      "captionWords": [
-        "*DOWNFORCE*",
-        "FOR",
-        "CORNERS"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.1,
-      "theme": "carbon"
-    },
-    {
-      "id": 11,
-      "durationSec": 2.8,
-      "voLine": "Open mid-corner, the rear would lose grip.",
-      "cameraPreset": "rear_3q",
       "drsOpen": true,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "REAR GRIP LOST",
-      "calloutTarget": "tire_rl",
+      "calloutLabel": "ENERGY STORE",
+      "calloutTarget": "floor",
       "captionWords": [
-        "REAR",
-        "*LOSES GRIP*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.3,
-      "theme": "carbon"
-    },
-    {
-      "id": 12,
-      "durationSec": 3.2,
-      "voLine": "In 2026, DRS is gone. Active aero replaced it.",
-      "cameraPreset": "front_wing_closeup",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "ACTIVE AERO",
-      "calloutTarget": "front_wing",
-      "captionWords": [
-        "2026:",
-        "*ACTIVE AERO*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 0.9,
-      "frontFlapOpen": true,
-      "frontFlapOpenFrom": false,
-      "flapDelaySec": 3.0
-    },
-    {
-      "id": 13,
-      "durationSec": 3.2,
-      "voLine": "Front and rear wings open on straights, for everyone.",
-      "cameraPreset": "top_down",
-      "drsOpen": true,
-      "tireCompound": "soft",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "STRAIGHT MODE",
-      "calloutTarget": "front_wing",
-      "captionWords": [
-        "*BOTH WINGS*",
-        "OPEN"
+        "*BATTERY*",
+        "CHARGED"
       ],
       "captionPosition": "top",
       "highlightColor": "#00B8D9",
@@ -283,31 +215,89 @@
       "frontFlapOpen": true
     },
     {
-      "id": 14,
+      "id": 11,
       "durationSec": 3.0,
-      "voLine": "Within a second? You get an electric overtake boost.",
-      "cameraPreset": "cockpit_halo",
+      "voLine": "The old MGU-H, recycling turbo heat, is gone.",
+      "cameraPreset": "top_down",
       "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "OVERTAKE MODE",
+      "calloutLabel": "MGU-H SCRAPPED",
+      "calloutTarget": "airbox",
+      "captionWords": [
+        "MGU-H",
+        "*GONE*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#E10600",
+      "speed": 1.1
+    },
+    {
+      "id": 12,
+      "durationSec": 3.0,
+      "voLine": "And the fuel is now fully sustainable.",
+      "cameraPreset": "cockpit_halo",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "100% SUSTAINABLE",
       "calloutTarget": "cockpit",
       "captionWords": [
-        "ELECTRIC",
-        "*OVERTAKE BOOST*"
+        "*SUSTAINABLE*",
+        "FUEL"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#43B02A",
+      "speed": 1.0
+    },
+    {
+      "id": 13,
+      "durationSec": 3.0,
+      "voLine": "So every lap becomes an energy battle.",
+      "cameraPreset": "low_front",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": true,
+      "glowBrakes": false,
+      "calloutLabel": null,
+      "calloutTarget": null,
+      "captionWords": [
+        "ENERGY",
+        "*BATTLE*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
       "speed": 1.6
     },
     {
+      "id": 14,
+      "durationSec": 3.0,
+      "voLine": "Run the battery flat, and you're a sitting duck.",
+      "cameraPreset": "side_aero",
+      "drsOpen": false,
+      "tireCompound": "medium",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "BATTERY EMPTY",
+      "calloutTarget": "floor",
+      "captionWords": [
+        "BATTERY",
+        "*FLAT?*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#E10600",
+      "speed": 0.7,
+      "theme": "carbon"
+    },
+    {
       "id": 15,
       "durationSec": 3.4,
-      "voLine": "Now you know what that flap does. Follow Parc Fermé!",
+      "voLine": "Now you know what's under there. Follow Parc Fermé!",
       "cameraPreset": "hero_3q",
       "drsOpen": false,
-      "tireCompound": "soft",
+      "tireCompound": "medium",
       "showAirflow": true,
       "glowBrakes": false,
       "calloutLabel": null,
