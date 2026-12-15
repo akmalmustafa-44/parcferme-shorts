@@ -1,6 +1,6 @@
 # Post package: Why F1 Tires Have Red, Yellow, and White Stripes
 
-Video: `output/2026-12-14_f1-tire-stripes.mp4` (1080x1920, 60fps, ~46s)
+Video: `output/2026-12-15_f1-tire-stripes.mp4` (1080x1920, 60fps, 53s, ElevenLabs "Brian" voiceover)
 Cover frame suggestion: 0:00 (red sidewall macro + "SEE THAT STRIPE?")
 
 ---
@@ -10,7 +10,7 @@ Cover frame suggestion: 0:00 (red sidewall macro + "SEE THAT STRIPE?")
 **Caption (pick one):**
 1. Why do F1 tires have red, yellow and white stripes? 🔴🟡⚪ It's not decoration. It decides the race.
 2. That red stripe on an F1 tire can win a Grand Prix. Here's why 👀
-3. Soft, Medium, Hard: F1 tires explained in 45 seconds ⏱️
+3. Soft, Medium, Hard: F1 tires explained in under a minute ⏱️
 
 **Hashtags:**
 `#F1 #Formula1 #F1Tires #F1Explained #Pirelli #F1Strategy #F1Facts #MotorsportTok #F1TikTok #ParcFerme`
@@ -38,7 +38,7 @@ Save this for the next race 📌 Follow @parcfermemy for more F1 explained.
 
 **Title (pick one, ≤ 100 chars):**
 1. Why F1 Tires Have Red, Yellow & White Stripes 🔴🟡⚪ #Shorts
-2. F1 Tire Colors Explained in 45 Seconds #Shorts
+2. F1 Tire Colors Explained in Under a Minute #Shorts
 3. The Red Stripe That Wins F1 Races #Shorts
 
 **Description:**

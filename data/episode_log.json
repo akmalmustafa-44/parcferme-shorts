@@ -15,8 +15,10 @@
       "slug": "f1-tire-stripes",
       "pillar": "Tire Compounds",
       "title": "Why F1 Tires Have Red, Yellow, and White Stripes",
-      "output": "output/2026-12-14_f1-tire-stripes.mp4",
-      "voice": "kokoro:am_michael (offline fallback; ElevenLabs MCP was not connected for this render)"
+      "output": "output/2026-12-15_f1-tire-stripes.mp4",
+      "voice": "ElevenLabs Brian (nPczCjzI2devNBz1zQrb, eleven_turbo_v2_5) via the Elevenlabs MCP connector",
+      "rerendered": "2026-12-15",
+      "previous_output": "output/2026-12-14_f1-tire-stripes.mp4 (kokoro:am_michael offline voice)"
     }
   ],
   "next_pillar": "DRS Mechanics"
