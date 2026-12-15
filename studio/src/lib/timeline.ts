@@ -42,6 +42,9 @@ export const getBeatContext = (episode: Episode, frame: number): BeatContext => 
 };
 
 /** Spring from the previous beat's value to this beat's value, starting at the cut. */
+/** Default frames between a cut and the flaps moving (build_audio.py FLAP_DELAY_FRAMES). */
+export const FLAP_DELAY_FRAMES = 7;
+
 export const springBetween = (
   from: number,
   to: number,
@@ -111,19 +114,26 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     stiffness: 140,
   });
 
-  // DRS flap moves a few frames after the cut so the camera arrives first.
-  const drsOpen = springBetween(b(prev?.drsOpen ?? beat.drsOpen), b(beat.drsOpen), local, fps, {
-    damping: 13,
-    stiffness: 160,
-    mass: 0.7,
-  }, 7);
+  // Flaps move a few frames after the cut so the camera arrives first. A beat can set
+  // drsOpenFrom / frontFlapOpenFrom to start from another state (e.g. beat 1 snapping open on
+  // screen) and flapDelaySec to time the move to the line (scripts/build_audio.py mirrors this).
+  const flapDelay = beat.flapDelaySec != null ? Math.round(beat.flapDelaySec * fps) : FLAP_DELAY_FRAMES;
+  const flapSpring = { damping: 13, stiffness: 160, mass: 0.7 };
+  const drsOpen = springBetween(
+    b(beat.drsOpenFrom ?? prev?.drsOpen ?? beat.drsOpen),
+    b(beat.drsOpen),
+    local,
+    fps,
+    flapSpring,
+    flapDelay,
+  );
   const frontFlapOpen = springBetween(
-    b(prev?.frontFlapOpen ?? beat.frontFlapOpen),
+    b(beat.frontFlapOpenFrom ?? prev?.frontFlapOpen ?? beat.frontFlapOpen),
     b(beat.frontFlapOpen),
     local,
     fps,
-    { damping: 13, stiffness: 160, mass: 0.7 },
-    7,
+    flapSpring,
+    flapDelay,
   );
   const glowTarget = b(beat.glowBrakes);
   const glowFrom = b(prev?.glowBrakes ?? beat.glowBrakes);

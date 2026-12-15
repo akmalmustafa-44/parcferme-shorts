@@ -1,172 +1,156 @@
 {
-  "slug": "f1-tire-stripes",
-  "title": "Why F1 Tires Have Red, Yellow, and White Stripes",
-  "topic": "TIRE COMPOUNDS",
+  "slug": "f1-drs-explained",
+  "title": "What Actually Happened When an F1 Driver Pressed DRS?",
+  "topic": "DRS MECHANICS",
   "fps": 60,
   "width": 1080,
   "height": 1920,
-  "durationInFrames": 3134,
+  "durationInFrames": 3180,
   "theme": "light",
   "audioFile": "audio/final_mix.mp3",
   "beats": [
     {
       "id": 1,
       "startFrame": 0,
-      "endFrame": 175,
+      "endFrame": 215,
       "calloutFrame": 33,
-      "cameraPreset": "wheel_tire_closeup",
-      "drsOpen": false,
+      "cameraPreset": "rear_drs_closeup",
+      "drsOpen": true,
       "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "SIDEWALL MARKING",
-      "calloutTarget": "tire_fl",
+      "calloutLabel": "DRS FLAP",
+      "calloutTarget": "drs_flap",
       "captionWords": [
         "SEE",
         "THAT",
-        "*STRIPE?*"
+        "*FLAP?*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
-      "speed": 0.8,
-      "voLine": "See that red stripe? It can win a race."
+      "speed": 0.9,
+      "voLine": "See that flap snap open? That was DRS.",
+      "drsOpenFrom": false,
+      "flapDelaySec": 1.05
     },
     {
       "id": 2,
-      "startFrame": 175,
-      "endFrame": 376,
-      "calloutFrame": 196,
+      "startFrame": 215,
+      "endFrame": 493,
+      "calloutFrame": 236,
       "cameraPreset": "hero_3q",
       "drsOpen": false,
       "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "18-INCH SLICKS",
-      "calloutTarget": "tire_rl",
+      "calloutLabel": null,
+      "calloutTarget": null,
       "captionWords": [
-        "*3*",
-        "COMPOUNDS"
+        "*OVERTAKING*",
+        "WEAPON"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
-      "speed": 1,
-      "voLine": "Every race, Pirelli brings three slick compounds."
+      "speed": 1.0,
+      "infoCard": {
+        "type": "stat",
+        "value": "15",
+        "label": "seasons of DRS, 2011-2025"
+      },
+      "voLine": "From 2011 to 2025, it was F1's overtaking weapon."
     },
     {
       "id": 3,
-      "startFrame": 376,
-      "endFrame": 591,
-      "calloutFrame": 397,
+      "startFrame": 493,
+      "endFrame": 690,
+      "calloutFrame": 514,
+      "cameraPreset": "rear_3q",
+      "drsOpen": true,
+      "tireCompound": "soft",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "UPPER FLAP LIFTS",
+      "calloutTarget": "drs_flap",
+      "captionWords": [
+        "THE",
+        "*TOP FLAP*",
+        "LIFTS"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#E10600",
+      "speed": 1.1,
+      "voLine": "Press the button, and the rear wing's top flap lifts."
+    },
+    {
+      "id": 4,
+      "startFrame": 690,
+      "endFrame": 965,
+      "calloutFrame": 711,
       "cameraPreset": "side_aero",
       "drsOpen": true,
       "tireCompound": "soft",
       "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "MAX GRIP",
-      "calloutTarget": "tire_fl",
+      "calloutLabel": "85MM SLOT GAP",
+      "calloutTarget": "drs_flap",
       "captionWords": [
-        "RED",
-        "=",
-        "*SOFT*"
+        "*85MM*",
+        "SLOT",
+        "GAP"
       ],
       "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.6,
-      "voLine": "Red is the Soft: stickiest rubber, fastest lap..."
+      "highlightColor": "#00B8D9",
+      "speed": 1.3,
+      "voLine": "An 85-millimetre slot opens, and air rushes through."
     },
     {
-      "id": 4,
-      "startFrame": 591,
-      "endFrame": 768,
-      "calloutFrame": 612,
+      "id": 5,
+      "startFrame": 965,
+      "endFrame": 1157,
+      "calloutFrame": 986,
+      "cameraPreset": "top_down",
+      "drsOpen": true,
+      "tireCompound": "soft",
+      "showAirflow": true,
+      "glowBrakes": false,
+      "calloutLabel": "LESS DRAG",
+      "calloutTarget": "rear_wing",
+      "captionWords": [
+        "LESS",
+        "DRAG",
+        "*+10 KM/H*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#00B8D9",
+      "speed": 1.6,
+      "voLine": "Less drag means around ten kilometres an hour more."
+    },
+    {
+      "id": 6,
+      "startFrame": 1157,
+      "endFrame": 1307,
+      "calloutFrame": 1178,
       "cameraPreset": "rear_3q",
       "drsOpen": false,
       "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "HIGH WEAR",
-      "calloutTarget": "tire_rl",
+      "calloutLabel": null,
+      "calloutTarget": null,
       "captionWords": [
-        "WEARS",
-        "OUT",
-        "*FAST*"
+        "THE",
+        "*CATCH?*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
       "speed": 1.2,
-      "voLine": "...but it wears out first, and lap times drop."
-    },
-    {
-      "id": 5,
-      "startFrame": 768,
-      "endFrame": 967,
-      "calloutFrame": 789,
-      "cameraPreset": "wheel_tire_closeup",
-      "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "GRIP + LIFE",
-      "calloutTarget": "tire_fl",
-      "captionWords": [
-        "YELLOW",
-        "=",
-        "*MEDIUM*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#FFD700",
-      "speed": 0.9,
-      "voLine": "Yellow is the Medium, balancing grip and life."
-    },
-    {
-      "id": 6,
-      "startFrame": 967,
-      "endFrame": 1176,
-      "calloutFrame": 988,
-      "cameraPreset": "front_wing_closeup",
-      "drsOpen": false,
-      "tireCompound": "hard",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "LESS GRIP",
-      "calloutTarget": "tire_fl",
-      "captionWords": [
-        "WHITE",
-        "=",
-        "*HARD*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#F4F1EA",
-      "speed": 0.9,
-      "voLine": "White is the Hard: less grip, slow to warm up..."
+      "voLine": "The catch? You had to be chasing."
     },
     {
       "id": 7,
-      "startFrame": 1176,
-      "endFrame": 1372,
-      "calloutFrame": 1197,
-      "cameraPreset": "side_aero",
-      "drsOpen": true,
-      "tireCompound": "hard",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "LONG STINTS",
-      "calloutTarget": "tire_rl",
-      "captionWords": [
-        "HALF",
-        "A",
-        "*RACE*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#F4F1EA",
-      "speed": 1.4,
-      "voLine": "...but it can last half a race, sometimes longer."
-    },
-    {
-      "id": 8,
-      "startFrame": 1372,
-      "endFrame": 1599,
-      "calloutFrame": 1393,
+      "startFrame": 1307,
+      "endFrame": 1475,
+      "calloutFrame": 1328,
       "cameraPreset": "low_front",
       "drsOpen": false,
       "tireCompound": "soft",
@@ -175,161 +159,183 @@
       "calloutLabel": null,
       "calloutTarget": null,
       "captionWords": [
-        "READ",
-        "THE",
-        "*STRATEGY*"
+        "WITHIN",
+        "*1 SECOND*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
-      "speed": 1,
+      "speed": 1.0,
       "infoCard": {
-        "type": "compound_compare"
+        "type": "stat",
+        "value": "1s",
+        "label": "max gap at the detection point"
       },
-      "voLine": "Why colors? So everyone reads strategy at a glance."
+      "voLine": "Within one second of them at the detection point."
+    },
+    {
+      "id": 8,
+      "startFrame": 1475,
+      "endFrame": 1716,
+      "calloutFrame": 1496,
+      "cameraPreset": "top_down",
+      "drsOpen": true,
+      "tireCompound": "soft",
+      "showAirflow": true,
+      "glowBrakes": false,
+      "calloutLabel": "DRS ZONE ONLY",
+      "calloutTarget": "rear_wing",
+      "captionWords": [
+        "ONLY",
+        "IN",
+        "*DRS ZONES*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#00B8D9",
+      "speed": 1.5,
+      "voLine": "And only on marked straights, called DRS zones."
     },
     {
       "id": 9,
-      "startFrame": 1599,
-      "endFrame": 1861,
-      "calloutFrame": 1620,
-      "cameraPreset": "hero_3q",
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "OPERATING WINDOW",
-      "calloutTarget": "tire_fl",
-      "captionWords": [
-        "HEAT",
-        "=",
-        "*GRIP*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#FF6A00",
-      "theme": "carbon",
-      "speed": 1.2,
-      "voLine": "The secret? Heat. Softer rubber warms faster, grips harder."
-    },
-    {
-      "id": 10,
-      "startFrame": 1861,
-      "endFrame": 2062,
-      "calloutFrame": 1882,
-      "cameraPreset": "wheel_tire_closeup",
+      "startFrame": 1716,
+      "endFrame": 1886,
+      "calloutFrame": 1737,
+      "cameraPreset": "rear_drs_closeup",
       "drsOpen": false,
       "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": true,
-      "calloutLabel": "BRAKES 1000°C+",
-      "calloutTarget": "brake_fl",
+      "calloutLabel": "CLOSES ON BRAKING",
+      "calloutTarget": "drs_flap",
       "captionWords": [
-        "*1000°C*",
-        "BRAKES"
+        "BRAKES",
+        "=",
+        "*SHUT*"
       ],
       "captionPosition": "top",
       "highlightColor": "#FF6A00",
       "theme": "carbon",
-      "speed": 0.7,
-      "voLine": "Brakes glowing at a thousand degrees heat them too."
+      "speed": 0.8,
+      "voLine": "Touch the brakes, and the flap slams shut.",
+      "drsOpenFrom": true,
+      "flapDelaySec": 1.8
     },
     {
-      "id": 11,
-      "startFrame": 2062,
-      "endFrame": 2252,
-      "calloutFrame": 2083,
-      "cameraPreset": "rear_3q",
+      "id": 10,
+      "startFrame": 1886,
+      "endFrame": 2097,
+      "calloutFrame": 1907,
+      "cameraPreset": "side_aero",
       "drsOpen": false,
       "tireCompound": "soft",
       "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "OVERHEATING",
-      "calloutTarget": "tire_rl",
+      "calloutLabel": "DOWNFORCE",
+      "calloutTarget": "rear_wing",
       "captionWords": [
-        "TOO",
-        "HOT?",
-        "*GAME OVER*"
+        "*DOWNFORCE*",
+        "FOR",
+        "CORNERS"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
       "theme": "carbon",
-      "speed": 1.5,
-      "voLine": "Push too hard? It overheats and falls apart."
+      "speed": 1.1,
+      "voLine": "Why shut? The flap makes downforce for corners."
+    },
+    {
+      "id": 11,
+      "startFrame": 2097,
+      "endFrame": 2251,
+      "calloutFrame": 2118,
+      "cameraPreset": "rear_3q",
+      "drsOpen": true,
+      "tireCompound": "soft",
+      "showAirflow": true,
+      "glowBrakes": false,
+      "calloutLabel": "REAR GRIP LOST",
+      "calloutTarget": "tire_rl",
+      "captionWords": [
+        "REAR",
+        "*LOSES GRIP*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#E10600",
+      "theme": "carbon",
+      "speed": 1.3,
+      "voLine": "Open mid-corner, the rear would lose grip."
     },
     {
       "id": 12,
-      "startFrame": 2252,
-      "endFrame": 2445,
-      "calloutFrame": 2273,
+      "startFrame": 2251,
+      "endFrame": 2513,
+      "calloutFrame": 2272,
+      "cameraPreset": "front_wing_closeup",
+      "drsOpen": false,
+      "tireCompound": "soft",
+      "showAirflow": false,
+      "glowBrakes": false,
+      "calloutLabel": "ACTIVE AERO",
+      "calloutTarget": "front_wing",
+      "captionWords": [
+        "2026:",
+        "*ACTIVE AERO*"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#00B8D9",
+      "speed": 0.9,
+      "frontFlapOpen": true,
+      "voLine": "In 2026, DRS is gone. Active aero replaced it.",
+      "frontFlapOpenFrom": false,
+      "flapDelaySec": 3.0
+    },
+    {
+      "id": 13,
+      "startFrame": 2513,
+      "endFrame": 2718,
+      "calloutFrame": 2534,
+      "cameraPreset": "top_down",
+      "drsOpen": true,
+      "tireCompound": "soft",
+      "showAirflow": true,
+      "glowBrakes": false,
+      "calloutLabel": "STRAIGHT MODE",
+      "calloutTarget": "front_wing",
+      "captionWords": [
+        "*BOTH WINGS*",
+        "OPEN"
+      ],
+      "captionPosition": "top",
+      "highlightColor": "#00B8D9",
+      "speed": 1.5,
+      "frontFlapOpen": true,
+      "voLine": "Front and rear wings open on straights, for everyone."
+    },
+    {
+      "id": 14,
+      "startFrame": 2718,
+      "endFrame": 2894,
+      "calloutFrame": 2739,
       "cameraPreset": "cockpit_halo",
       "drsOpen": false,
       "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "calloutTarget": null,
+      "calloutLabel": "OVERTAKE MODE",
+      "calloutTarget": "cockpit",
       "captionWords": [
-        "THE",
-        "*RULE*"
+        "ELECTRIC",
+        "*OVERTAKE BOOST*"
       ],
       "captionPosition": "top",
       "highlightColor": "#E10600",
-      "speed": 1,
-      "infoCard": {
-        "type": "stat",
-        "value": "2",
-        "label": "dry compounds minimum per race"
-      },
-      "voLine": "In a dry race, drivers must use two compounds."
-    },
-    {
-      "id": 13,
-      "startFrame": 2445,
-      "endFrame": 2653,
-      "calloutFrame": 2466,
-      "cameraPreset": "top_down",
-      "drsOpen": false,
-      "tireCompound": "hard",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "FRESH SET",
-      "calloutTarget": "tire_rl",
-      "captionWords": [
-        "FORCES",
-        "*PIT STOPS*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.3,
-      "voLine": "That forces pit stops, and every strategy battle."
-    },
-    {
-      "id": 14,
-      "startFrame": 2653,
-      "endFrame": 2843,
-      "calloutFrame": 2674,
-      "cameraPreset": "wheel_tire_closeup",
-      "drsOpen": false,
-      "tireCompound": "intermediate",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "INTER / WET",
-      "calloutTarget": "tire_fl",
-      "captionWords": [
-        "GREEN",
-        "&",
-        "BLUE:",
-        "*RAIN*"
-      ],
-      "captionPosition": "top",
-      "highlightColor": "#43B02A",
-      "speed": 0.9,
-      "voLine": "Green and blue stripes? Those are for rain."
+      "speed": 1.6,
+      "voLine": "Within a second? You get an electric overtake boost."
     },
     {
       "id": 15,
-      "startFrame": 2843,
-      "endFrame": 3134,
-      "calloutFrame": 2864,
+      "startFrame": 2894,
+      "endFrame": 3180,
+      "calloutFrame": 2915,
       "cameraPreset": "hero_3q",
       "drsOpen": false,
       "tireCompound": "soft",
@@ -344,7 +350,7 @@
       "captionPosition": "top",
       "highlightColor": "#E10600",
       "speed": 1.1,
-      "voLine": "Now you can read any race. Follow Parc Fermé!"
+      "voLine": "Now you know what that flap does. Follow Parc Fermé!"
     }
   ]
 }

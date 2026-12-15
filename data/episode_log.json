@@ -19,7 +19,16 @@
       "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector",
       "rerendered": "2026-12-15",
       "music": "ElevenLabs Music v2.5, original instrumental motorsport-electronic bed at 128 BPM (generation wO4rEVUQJYnNjMN5v116), fitted with scripts/fit_music.py"
+    },
+    {
+      "date": "2026-12-15",
+      "slug": "f1-drs-explained",
+      "pillar": "DRS Mechanics",
+      "title": "What Actually Happened When an F1 Driver Pressed DRS?",
+      "output": "output/2026-12-15_f1-drs-explained.mp4",
+      "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector, take 1 (generation 8CoQCQ5sUdAOEAQmdFe6)",
+      "music": "ElevenLabs Music v2.5, original instrumental motorsport-electronic chase bed at 128 BPM (generation 2eIBeWlO3YcL65AqYcfm), fitted with scripts/fit_music.py"
     }
   ],
-  "next_pillar": "DRS Mechanics"
+  "next_pillar": "1.6L V6 Hybrid Engine"
 }

@@ -45,6 +45,17 @@ GLOW_DELAY_FRAMES = 4
 CARD_DELAY_FRAMES = 4
 
 
+def flaps_move(b: dict, prev: dict | None) -> bool:
+    """True when the DRS or front flap changes state during beat b (mirrors timeline.ts)."""
+    for key in ("drsOpen", "frontFlapOpen"):
+        start = b.get(key + "From")
+        if start is None:
+            start = (prev or b).get(key)
+        if bool(start) != bool(b.get(key)):
+            return True
+    return False
+
+
 def db(x: float) -> float:
     return 10 ** (x / 20)
 
@@ -278,10 +289,6 @@ def main() -> int:
             place(sfx, w, t["start"] - 0.34, -16 + g)
             events.append((t["start"], "whoosh"))
             prev = beats[i - 1]
-            if bool(prev.get("drsOpen")) != bool(b.get("drsOpen")) or bool(prev.get("frontFlapOpen")) != bool(b.get("frontFlapOpen")):
-                at = t["start"] + FLAP_DELAY_FRAMES / fps + 0.04
-                place(sfx, clack(), at, -16 + g)
-                events.append((at, "clack"))
             if prev.get("tireCompound") != b.get("tireCompound"):
                 at = t["start"] + SWAP_DELAY_FRAMES / fps
                 place(sfx, blip(), at, -19 + g)
@@ -290,6 +297,12 @@ def main() -> int:
                 at = t["start"] + GLOW_DELAY_FRAMES / fps
                 place(sfx, sizzle(), at, -20 + g)
                 events.append((at, "sizzle"))
+        if flaps_move(b, beats[i - 1] if i > 0 else None):
+            delay = b.get("flapDelaySec")
+            delay = FLAP_DELAY_FRAMES / fps if delay is None else round(delay * fps) / fps
+            at = t["start"] + delay + 0.04
+            place(sfx, clack(), at, -16 + g)
+            events.append((at, "clack"))
         if b.get("calloutLabel") and b.get("calloutTarget"):
             place(sfx, pop(freq=1150 + 90 * (i % 4)), t["calloutSec"], -14 + g)
             events.append((t["calloutSec"], "pop"))

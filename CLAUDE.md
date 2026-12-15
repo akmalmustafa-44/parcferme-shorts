@@ -73,7 +73,10 @@ Plus: `id`, `durationSec` (target, 2.5-3.5), `voLine`, and, as needed, `calloutT
 `front_wing_endplate`, `nose`, `halo`, `cockpit`, `sidepod`, `airbox`, `engine_cover_fin`,
 `rear_wing`, `drs_flap`, `floor`, `diffuser`, `front_suspension`, `rear_suspension`),
 `captionPosition` (`top` default | `bottom`), `highlightColor`, per-beat `theme` override,
-`speed` (wheel/airflow speed, 0.7-1.6), `frontFlapOpen`, and `infoCard`
+`speed` (wheel/airflow speed, 0.7-1.6), `frontFlapOpen`, `drsOpenFrom` / `frontFlapOpenFrom`
+(flap state at the start of the beat, default the previous beat's: lets a flap open or shut on
+screen, e.g. beat 1 snapping open), `flapDelaySec` (when the flaps move after the cut, default
+~0.12s: time it to the word, e.g. "slams"; the clack SFX follows), and `infoCard`
 (`{"type":"compound_compare"}` or `{"type":"stat","value":"2","label":"..."}`).
 
 Direction rules:
@@ -109,7 +112,8 @@ Direction rules:
    `.venv/bin/python scripts/import_voiceover.py --audio <take.mp3> --words audio/voiceover_words.json`.
    It writes `audio/voiceover.mp3` plus exact per-beat `audio/voiceover_segments.json`. It first
    shortens every silence over 0.32s (dead air between lines; the speech is untouched), and only
-   if the read still runs over 52s speeds it up (pitch kept, at most x1.10). Prefer the take with
+   if the read still runs over 52s speeds it up (pitch kept, at most x1.10). If it would need more
+than ~x1.03, rerun with `--max-pause 0.26` first: tighter gaps sound more natural than a faster read. Prefer the take with
    tighter natural pacing: fewer long gaps means less editing.
 
    Otherwise delete any stale `audio/voiceover_segments.json` (the mixer will time beats from the

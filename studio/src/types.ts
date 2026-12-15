@@ -62,6 +62,11 @@ export interface Beat {
   speed?: number;
   /** Optional 2026-style active-aero front flap opening (0 = closed). */
   frontFlapOpen?: boolean;
+  /** Flap states at the start of the beat (default: the previous beat's), to animate on screen. */
+  drsOpenFrom?: boolean;
+  frontFlapOpenFrom?: boolean;
+  /** Seconds after the cut before the flaps move (default 7 frames). */
+  flapDelaySec?: number;
   infoCard?: InfoCard | null;
   voLine?: string;
 }

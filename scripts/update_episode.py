@@ -19,6 +19,7 @@ from pf_timeline import ROOT, describe, resolve_timeline  # noqa: E402
 BEAT_FIELDS = [
     "cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "calloutTarget",
     "captionWords", "captionPosition", "highlightColor", "theme", "speed", "frontFlapOpen", "infoCard", "voLine",
+    "drsOpenFrom", "frontFlapOpenFrom", "flapDelaySec",
 ]
 REQUIRED = ["cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "captionWords"]
 CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_closeup", "wheel_tire_closeup",

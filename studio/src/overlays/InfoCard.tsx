@@ -86,11 +86,13 @@ export const InfoCard: React.FC<InfoCardProps> = ({ card, local, remaining, fps,
           style={{
             fontFamily: FONT_DISPLAY,
             fontWeight: 900,
-            fontSize: 210,
+            // Multi-character values ("15", "1s", "350") must not shrink under the label.
+            fontSize: card.value.length <= 1 ? 210 : card.value.length === 2 ? 180 : 140,
             lineHeight: 0.9,
             color: accent,
             transform: `scale(${0.4 + 0.6 * pop})`,
             minWidth: 170,
+            flexShrink: 0,
             textAlign: "center",
           }}
         >
