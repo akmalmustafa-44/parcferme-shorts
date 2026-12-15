@@ -1,96 +1,97 @@
 {
-  "sha1": "1b3a16e3da6c52c2a5334d669374911569c4118a",
-  "engine": "kokoro:am_michael",
+  "sha1": "5626dc23c914a793193e3b5b6aec72a63c36cc1a",
+  "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb",
+  "tempo": 1.0502,
   "segments": [
     {
       "id": 1,
       "start": 0.0,
-      "end": 2.25,
-      "engine": "kokoro:am_michael"
+      "end": 2.3328,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 2,
-      "start": 2.45,
-      "end": 5.285,
-      "engine": "kokoro:am_michael"
+      "start": 2.3547,
+      "end": 5.2178,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 3,
-      "start": 5.485,
-      "end": 8.4,
-      "engine": "kokoro:am_michael"
+      "start": 5.7929,
+      "end": 8.7551,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 4,
-      "start": 8.52,
-      "end": 10.95,
-      "engine": "kokoro:am_michael"
+      "start": 8.7884,
+      "end": 11.9172,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 5,
-      "start": 11.15,
-      "end": 13.875,
-      "engine": "kokoro:am_michael"
+      "start": 12.8236,
+      "end": 15.7639,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 6,
-      "start": 14.075,
-      "end": 16.77,
-      "engine": "kokoro:am_michael"
+      "start": 16.2504,
+      "end": 19.2678,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 7,
-      "start": 16.89,
-      "end": 19.545,
-      "engine": "kokoro:am_michael"
+      "start": 19.2897,
+      "end": 22.2528,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 8,
-      "start": 19.745,
-      "end": 23.025,
-      "engine": "kokoro:am_michael"
+      "start": 22.7393,
+      "end": 26.1547,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 9,
-      "start": 23.225,
-      "end": 26.795,
-      "engine": "kokoro:am_michael"
+      "start": 26.4642,
+      "end": 31.3173,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 10,
-      "start": 26.995,
-      "end": 29.495,
-      "engine": "kokoro:am_michael"
+      "start": 31.583,
+      "end": 34.6556,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 11,
-      "start": 29.695,
-      "end": 32.49,
-      "engine": "kokoro:am_michael"
+      "start": 35.0755,
+      "end": 38.248,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 12,
-      "start": 32.69,
-      "end": 35.63,
-      "engine": "kokoro:am_michael"
+      "start": 38.6689,
+      "end": 41.4987,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 13,
-      "start": 35.83,
-      "end": 38.815,
-      "engine": "kokoro:am_michael"
+      "start": 41.8634,
+      "end": 45.3892,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 14,
-      "start": 39.015,
-      "end": 41.41,
-      "engine": "kokoro:am_michael"
+      "start": 45.81,
+      "end": 48.4627,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     },
     {
       "id": 15,
-      "start": 41.61,
-      "end": 44.42,
-      "engine": "kokoro:am_michael"
+      "start": 48.7284,
+      "end": 52.0,
+      "engine": "elevenlabs-mcp:nPczCjzI2devNBz1zQrb"
     }
   ]
 }

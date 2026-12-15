@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Import a voiceover generated elsewhere (the ElevenLabs MCP connector) into the pipeline.
+
+The ElevenLabs MCP tools return an MP3 plus word-level timestamps instead of writing files, so
+this script turns them into what the rest of the pipeline expects:
+
+  audio/voiceover.mp3            48 kHz mono, time-fitted so the read is <= --max-sec
+  audio/voiceover_segments.json  exact per-beat speech times (sha1-locked to the MP3)
+
+Words are matched to beats by count: each beat's voLine is split on whitespace, which is how
+ElevenLabs tokenises words too ("...but" and "Fermé!" stay one word). If the read is longer than
+--max-sec it is sped up with rubberband (pitch kept) by at most --max-tempo, and every timestamp
+is scaled to match.
+
+    .venv/bin/python scripts/import_voiceover.py --audio take.mp3 --words audio/voiceover_words.json
+
+--words takes either a JSON list or {"words": [...]}, where each word is ["text", start, end] or
+{"text": ..., "start": ..., "end": ...} (the MCP's own format).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pf_timeline import sha1_file  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_words(path: Path) -> tuple[list[tuple[str, float, float]], dict]:
+    data = json.loads(path.read_text())
+    meta = data if isinstance(data, dict) else {}
+    raw = data["words"] if isinstance(data, dict) else data
+    words = []
+    for w in raw:
+        if isinstance(w, dict):
+            if w.get("type", "word") != "word":
+                continue
+            words.append((str(w["text"]), float(w["start"]), float(w["end"])))
+        else:
+            words.append((str(w[0]), float(w[1]), float(w[2])))
+    return words, meta
+
+
+def norm(token: str) -> str:
+    return re.sub(r"[^\w]", "", token.lower())
+
+
+def probe_duration(path: Path) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        check=True, capture_output=True, text=True,
+    )
+    return float(out.stdout.strip())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--audio", required=True, help="the downloaded MP3 (one take)")
+    ap.add_argument("--words", required=True, help="word timestamps for that take")
+    ap.add_argument("--storyboard", default=str(ROOT / "data" / "storyboard.json"))
+    ap.add_argument("--out", default=str(ROOT / "audio" / "voiceover.mp3"))
+    ap.add_argument("--max-sec", type=float, default=52.0, help="longest allowed read (SOP: 44-52s)")
+    ap.add_argument("--max-tempo", type=float, default=1.10, help="never speed up more than this")
+    ap.add_argument("--tempo", type=float, help="force a tempo instead of fitting to --max-sec")
+    args = ap.parse_args()
+
+    beats = json.loads(Path(args.storyboard).read_text())["beats"]
+    words, meta = load_words(Path(args.words))
+    lines = [b["voLine"].split() for b in beats]
+    expected = sum(len(t) for t in lines)
+    if len(words) != expected:
+        print(f"[import] word count mismatch: timestamps have {len(words)}, voLines have {expected}")
+        return 1
+    if any(b[1] < a[1] for a, b in zip(words, words[1:])):
+        print("[import] word timestamps are not in order")
+        return 1
+
+    segments_src = []
+    i = 0
+    mismatches = 0
+    for beat, toks in zip(beats, lines):
+        chunk = words[i : i + len(toks)]
+        mismatches += sum(norm(a) != norm(w[0]) for a, w in zip(toks, chunk))
+        segments_src.append((beat["id"], chunk[0][1], chunk[-1][2]))
+        i += len(toks)
+    if mismatches > max(3, expected // 20):
+        print(f"[import] {mismatches} words differ from the storyboard text; is this the right take?")
+        return 1
+
+    src = Path(args.audio)
+    speech_end = words[-1][2]
+    tempo = args.tempo or min(args.max_tempo, max(1.0, speech_end / args.max_sec))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    end_out = speech_end / tempo
+    fade_st = max(0.0, end_out - 0.05)
+    chain = []
+    if abs(tempo - 1.0) > 1e-3:
+        chain.append(f"rubberband=tempo={tempo:.4f}:pitch=1:transients=smooth")
+    # cut at the last word, soften the edge, then leave a short tail of room tone
+    chain += [f"atrim=end={end_out + 0.04:.3f}", f"afade=t=out:st={fade_st:.3f}:d=0.09", "apad=pad_dur=0.3"]
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", ",".join(chain),
+         "-ar", "48000", "-ac", "1", "-b:a", "192k", str(out)],
+        check=True,
+    )
+    engine = f"elevenlabs-mcp:{meta.get('voice_id', 'unknown')}"
+    segments = [
+        {"id": bid, "start": round(a / tempo, 4), "end": round(z / tempo, 4), "engine": engine}
+        for bid, a, z in segments_src
+    ]
+    seg_path = out.with_name("voiceover_segments.json")
+    seg_path.write_text(json.dumps({"sha1": sha1_file(out), "engine": engine, "tempo": round(tempo, 4),
+                                    "segments": segments}, indent=2) + "\n")
+    dur = probe_duration(out)
+    print(f"[import] {len(beats)} beats, {expected} words, tempo x{tempo:.3f}, speech {end_out:.2f}s, file {dur:.2f}s")
+    for s in segments:
+        print(f"  beat {s['id']:>2}: {s['start']:6.2f} -> {s['end']:6.2f}  ({s['end'] - s['start']:.2f}s)")
+    if not 44.0 <= end_out <= args.max_sec + 0.05:
+        print(f"[import] WARNING: read is {end_out:.2f}s, outside 44-{args.max_sec:.0f}s")
+    print(f"[import] wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} + {seg_path.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

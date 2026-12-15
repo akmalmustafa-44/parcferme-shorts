@@ -95,8 +95,21 @@ Direction rules:
    - `voice_id`: `"nPczCjzI2devNBz1zQrb"`
    - `stability`: `0.38`, `similarity_boost`: `0.82`, `style`: `0.55`, `use_speaker_boost`: `true`
 
-   Then delete any stale `audio/voiceover_segments.json` (the mixer will time beats from the
-   audio). If the MCP tool is not connected, run the scripted equivalent:
+   With the claude.ai **Elevenlabs MCP** connector (`creative_*` tools), the flow is:
+   `creative_create_flow` → `creative_add_flow_node` (`node_type: "tts"`, the model and voice
+   above, `prompt` = the joined voLines, `model_parameters: {"voice_settings": {"stability": 0.38,
+   "similarity_boost": 0.82}}`; the connector exposes no `style`/speaker-boost) →
+   `creative_run_flow_nodes` once (2 takes; never re-run to retry, every run is charged) → poll
+   `creative_get_flow_run_status`. Download a take from its `fallback_download_url`
+   (storage.googleapis.com is reachable; elevenlabsusercontent.com is not), skip any take whose
+   `words` show a stretched or repeated last word, save that take's `words` as
+   `audio/voiceover_words.json` (`[["text", start, end], ...]`) and run
+   `.venv/bin/python scripts/import_voiceover.py --audio <take.mp3> --words audio/voiceover_words.json`.
+   It writes `audio/voiceover.mp3` plus exact per-beat `audio/voiceover_segments.json`, and
+   speeds the read up (pitch kept, at most x1.10) if it runs over 52s.
+
+   Otherwise delete any stale `audio/voiceover_segments.json` (the mixer will time beats from the
+   audio). If no MCP tool is connected, run the scripted equivalent:
    `.venv/bin/python scripts/make_voiceover.py` (uses the ElevenLabs API with the same settings
    when `ELEVENLABS_API_KEY` is set and `api.elevenlabs.io` is reachable, otherwise the offline
    Kokoro voice in `models/`). Force the API with `--engine elevenlabs`; on the
@@ -129,6 +142,7 @@ data/timeline.json             resolved beat times (written by build_audio.py)
 data/episode_log.json          topic rotation log
 audio/voiceover.mp3            Role 3 voiceover   audio/final_mix.mp3  mixed + mastered audio
 scripts/make_voiceover.py      ElevenLabs API / offline Kokoro TTS (per-beat timing)
+scripts/import_voiceover.py    ElevenLabs MCP take + word timestamps -> voiceover.mp3 + segments
 scripts/pf_timeline.py         shared timeline resolver (audio + video use the same frames)
 scripts/build_audio.py         procedural micro-SFX + side-chain ducking + loudness master
 scripts/update_episode.py      storyboard + timeline -> studio/src/data/currentEpisode.json
