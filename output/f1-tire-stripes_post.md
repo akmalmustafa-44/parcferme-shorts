@@ -1,6 +1,6 @@
 # Post package: Why F1 Tires Have Red, Yellow, and White Stripes
 
-Video: `output/2026-12-15_f1-tire-stripes.mp4` (1080x1920, 60fps, 53s, ElevenLabs "Brian" voiceover)
+Video: `output/2026-12-15_f1-tire-stripes.mp4` (1080x1920, 60fps, 52s, ElevenLabs "Mike Mills" voiceover + ElevenLabs Music bed)
 Cover frame suggestion: 0:00 (red sidewall macro + "SEE THAT STRIPE?")
 
 ---
