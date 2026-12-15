@@ -110,11 +110,13 @@ Direction rules:
    `words` show a stretched or repeated last word, save that take's `words` as
    `audio/voiceover_words.json` (`[["text", start, end], ...]`) and run
    `.venv/bin/python scripts/import_voiceover.py --audio <take.mp3> --words audio/voiceover_words.json`.
-   It writes `audio/voiceover.mp3` plus exact per-beat `audio/voiceover_segments.json`. It first
-   shortens every silence over 0.32s (dead air between lines; the speech is untouched), and only
-   if the read still runs over 52s speeds it up (pitch kept, at most x1.10). If it would need more
-than ~x1.03, rerun with `--max-pause 0.26` first: tighter gaps sound more natural than a faster read. Prefer the take with
-   tighter natural pacing: fewer long gaps means less editing.
+   It writes `audio/voiceover.mp3` plus exact per-beat `audio/voiceover_segments.json`. It
+   shortens every silence over 0.32s (dead air between lines; the speech is untouched) and, if the
+   read still runs over 53.5s, steps that limit down to 0.22s. It **never time-stretches the
+   voice**: even a x1.02 rubberband stretch made Mike Mills sound brighter and higher (episode 2,
+   fixed), so the read always plays at the natural ElevenLabs speed, like episode 1. If it still
+   runs long, trim the script or pick the tighter take. Prefer the take with tighter natural
+   pacing: fewer long gaps means less editing.
 
    Otherwise delete any stale `audio/voiceover_segments.json` (the mixer will time beats from the
    audio). If no MCP tool is connected, run the scripted equivalent:
@@ -122,7 +124,7 @@ than ~x1.03, rerun with `--max-pause 0.26` first: tighter gaps sound more natura
    when `ELEVENLABS_API_KEY` is set and `api.elevenlabs.io` is reachable, otherwise the offline
    Kokoro voice in `models/`). Force the API with `--engine elevenlabs`; on the
    `parcferme-shorts` cloud environment the key is a proxy-injected network secret
-   (header `xi-api-key`, value `sk_...`), so no env var is needed there. Check the length: 44-52s.
+   (header `xi-api-key`, value `sk_...`), so no env var is needed there. Check the length: 44-53.5s (the video adds ~1s; keep it <= 55s).
 2. **Music bed** (ElevenLabs Music via the same connector, after the voiceover so the length is
    known): in the same flow, `creative_add_flow_node` with `node_type: "music"`,
    `model_id: "eleven_music_v2_5"`, `model_parameters: {"duration_seconds": <video length + 2>,

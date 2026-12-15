@@ -1,6 +1,6 @@
 # Post package: What Actually Happened When an F1 Driver Pressed DRS?
 
-Video: `output/2026-12-15_f1-drs-explained.mp4` (1080x1920, 60fps, 53s, ElevenLabs "Mike Mills" voiceover + ElevenLabs Music bed)
+Video: `output/2026-12-15_f1-drs-explained.mp4` (1080x1920, 60fps, 54s, ElevenLabs "Mike Mills" voiceover + ElevenLabs Music bed)
 Cover frame suggestion: 0:01.3 (rear-wing close-up, DRS flap just snapped open + "SEE THAT FLAP?")
 
 ---

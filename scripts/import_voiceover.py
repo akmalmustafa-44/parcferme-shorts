@@ -4,14 +4,16 @@
 The ElevenLabs MCP tools return an MP3 plus word-level timestamps instead of writing files, so
 this script turns them into what the rest of the pipeline expects:
 
-  audio/voiceover.mp3            48 kHz mono, time-fitted so the read is <= --max-sec
+  audio/voiceover.mp3            48 kHz mono, pause-tightened so the read is <= --max-sec
   audio/voiceover_segments.json  exact per-beat speech times (sha1-locked to the MP3)
 
 Words are matched to beats by count: each beat's voLine is split on whitespace, which is how
 ElevenLabs tokenises words too ("...but" and "Fermé!" stay one word). Dead air between lines is
-tightened first (every silence longer than --max-pause is shortened to it; the speech itself is
-untouched). Only if the read is still longer than --max-sec is it sped up with rubberband (pitch
-kept) by at most --max-tempo. Every timestamp is remapped to match.
+tightened (every silence longer than --max-pause is shortened to it; the speech itself is
+untouched). If the read is still longer than --max-sec, the pause limit steps down to --min-pause.
+The voice is never time-stretched by default: even a 2% rubberband stretch audibly brightens and
+thins it (episode 2 measured +4.5% spectral centroid and spurious high pitch), so --max-tempo is
+1.0 and a read that still runs long is kept as is, with a warning. Every timestamp is remapped.
 
     .venv/bin/python scripts/import_voiceover.py --audio take.mp3 --words audio/voiceover_words.json
 
@@ -120,10 +122,14 @@ def main() -> int:
     ap.add_argument("--words", required=True, help="word timestamps for that take")
     ap.add_argument("--storyboard", default=str(ROOT / "data" / "storyboard.json"))
     ap.add_argument("--out", default=str(ROOT / "audio" / "voiceover.mp3"))
-    ap.add_argument("--max-sec", type=float, default=52.0, help="longest allowed read (SOP: 44-52s)")
-    ap.add_argument("--max-tempo", type=float, default=1.10, help="never speed up more than this")
-    ap.add_argument("--tempo", type=float, help="force a tempo instead of fitting to --max-sec")
+    ap.add_argument("--max-sec", type=float, default=53.5,
+                    help="longest read: the video adds ~1s, so 53.5 keeps it <= 54.5s (SOP: 45-55s)")
+    ap.add_argument("--max-tempo", type=float, default=1.0,
+                    help="time-stretch limit; 1.0 = never (stretching colours the voice)")
+    ap.add_argument("--tempo", type=float, help="force a tempo instead of fitting to --max-sec (not recommended)")
     ap.add_argument("--max-pause", type=float, default=0.32, help="longest silence kept between words (0 = keep all)")
+    ap.add_argument("--min-pause", type=float, default=0.22,
+                    help="tightest pause limit tried when the read is longer than --max-sec")
     args = ap.parse_args()
 
     beats = json.loads(Path(args.storyboard).read_text())["beats"]
@@ -156,13 +162,21 @@ def main() -> int:
     sr = 48000
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(args.audio), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"],
                          check=True, capture_output=True).stdout
-    audio = np.frombuffer(raw, np.float32).astype(np.float64)
-    cuts: list[tuple[float, float]] = []
-    if args.max_pause > 0:
-        audio, cuts = tighten_pauses(audio, sr, args.max_pause, lo=words[0][2], hi=words[-1][1])
+    source = np.frombuffer(raw, np.float32).astype(np.float64)
+    audio, cuts, pause = source, [], args.max_pause
+    while pause > 0:
+        audio, cuts = tighten_pauses(source, sr, pause, lo=words[0][2], hi=words[-1][1])
+        if remap(words[-1][2], cuts) <= args.max_sec or pause <= args.min_pause + 1e-9:
+            break
+        pause = max(args.min_pause, round(pause - 0.02, 3))
+    if pause != args.max_pause:
+        print(f"[import] read was over {args.max_sec:.1f}s: pauses capped at {pause:.2f}s instead of {args.max_pause:.2f}s")
     removed = sum(b - a for a, b in cuts)
     segments_src = [(bid, remap(a, cuts), remap(z, cuts)) for bid, a, z in segments_src]
     speech_end = remap(words[-1][2], cuts)
+    if speech_end > args.max_sec and args.max_tempo <= 1.0 and not args.tempo:
+        print(f"[import] WARNING: read is {speech_end:.2f}s (> {args.max_sec:.1f}s) even with {pause:.2f}s pauses; "
+              "kept at natural speed. Trim the script or pick the tighter take if the video runs over 55s.")
     tight = out.with_name("_voiceover_tight.wav")
     sf.write(tight, audio.astype(np.float32), sr, subtype="FLOAT")
     tempo = args.tempo or min(args.max_tempo, max(1.0, speech_end / args.max_sec))
