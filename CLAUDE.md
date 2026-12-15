@@ -92,21 +92,25 @@ Direction rules:
 1. **Voiceover**: generate `audio/voiceover.mp3` with the **ElevenLabs MCP** text-to-speech tool
    from the beats' `voLine`s joined by spaces, using exactly:
    - `model_id`: `"eleven_turbo_v2_5"`
-   - `voice_id`: `"nPczCjzI2devNBz1zQrb"`
-   - `stability`: `0.38`, `similarity_boost`: `0.82`, `style`: `0.55`, `use_speaker_boost`: `true`
+   - `voice_id`: `"jWKQ9ZMaw9ANaDZRrimc"` (Mike Mills - Commercial & Advertising; the channel
+     voice since 2026-12-15, replacing Brian `nPczCjzI2devNBz1zQrb`)
+   - `stability`: `0.38`, `similarity_boost`: `0.82`, `speed`: `1.05`, `style`: `0.55`,
+     `use_speaker_boost`: `true`
 
    With the claude.ai **Elevenlabs MCP** connector (`creative_*` tools), the flow is:
    `creative_create_flow` → `creative_add_flow_node` (`node_type: "tts"`, the model and voice
    above, `prompt` = the joined voLines, `model_parameters: {"voice_settings": {"stability": 0.38,
-   "similarity_boost": 0.82}}`; the connector exposes no `style`/speaker-boost) →
+   "similarity_boost": 0.82, "speed": 1.05}}`; the connector exposes no `style`/speaker-boost) →
    `creative_run_flow_nodes` once (2 takes; never re-run to retry, every run is charged) → poll
    `creative_get_flow_run_status`. Download a take from its `fallback_download_url`
    (storage.googleapis.com is reachable; elevenlabsusercontent.com is not), skip any take whose
    `words` show a stretched or repeated last word, save that take's `words` as
    `audio/voiceover_words.json` (`[["text", start, end], ...]`) and run
    `.venv/bin/python scripts/import_voiceover.py --audio <take.mp3> --words audio/voiceover_words.json`.
-   It writes `audio/voiceover.mp3` plus exact per-beat `audio/voiceover_segments.json`, and
-   speeds the read up (pitch kept, at most x1.10) if it runs over 52s.
+   It writes `audio/voiceover.mp3` plus exact per-beat `audio/voiceover_segments.json`. It first
+   shortens every silence over 0.32s (dead air between lines; the speech is untouched), and only
+   if the read still runs over 52s speeds it up (pitch kept, at most x1.10). Prefer the take with
+   tighter natural pacing: fewer long gaps means less editing.
 
    Otherwise delete any stale `audio/voiceover_segments.json` (the mixer will time beats from the
    audio). If no MCP tool is connected, run the scripted equivalent:
@@ -115,18 +119,36 @@ Direction rules:
    Kokoro voice in `models/`). Force the API with `--engine elevenlabs`; on the
    `parcferme-shorts` cloud environment the key is a proxy-injected network secret
    (header `xi-api-key`, value `sk_...`), so no env var is needed there. Check the length: 44-52s.
-2. **SFX + mix**: `.venv/bin/python scripts/build_audio.py` reads `data/storyboard.json`,
+2. **Music bed** (ElevenLabs Music via the same connector, after the voiceover so the length is
+   known): in the same flow, `creative_add_flow_node` with `node_type: "music"`,
+   `model_id: "eleven_music_v2_5"`, `model_parameters: {"duration_seconds": <video length + 2>,
+   "instrumental": true, "lyrics_type": "instrumental"}` and a prompt like: "Original instrumental
+   music bed for a fast Formula 1 tech explainer on YouTube Shorts. High-energy cinematic
+   motorsport electronic at 128 BPM: punchy tight drums, deep pulsing synth bass, bright staccato
+   synth arpeggios, subtle string stabs, whooshing risers. Sits under a male voiceover: no vocals,
+   no busy lead melody. Starts instantly with an impact hit, steady driving groove, lands on a
+   clean final hit at the end." Tune the mood to the topic (darker for heat/braking/night races).
+   Never name or imitate the official F1 theme or any real artist. `creative_run_flow_nodes` once
+   (4 variations, about 1,600 credits). Download them, prefer the one that starts hardest, has the
+   least 1-4 kHz midrange (it masks the voice) and grooves the longest, then
+   `.venv/bin/python scripts/fit_music.py --in <take.mp3>`: it detects the tempo, repeats whole
+   bars before the outro so the final hit lands on the last line, and writes
+   `audio/music_bed.mp3`. The models usually wind down 4-7s before the requested duration; that
+   is what fit_music.py corrects.
+3. **SFX + mix**: `.venv/bin/python scripts/build_audio.py` reads `data/storyboard.json`,
    synthesises UI pops/whooshes synced to every scene transition and callout (plus DRS clacks,
-   compound-swap blips, brake sizzle), auto-ducks them under the voiceover, masters to
-   -14 LUFS and writes `audio/final_mix.mp3` + `data/timeline.json`.
-3. **Episode data**: `.venv/bin/python scripts/update_episode.py` writes
+   compound-swap blips, brake sizzle), auto-ducks them under the voiceover, lays
+   `audio/music_bed.mp3` (if present) 9 dB under the voice between lines and 14 dB under it while
+   speaking (`--music-db`, `--music-duck-db`, `--no-music`), masters to -14 LUFS and writes
+   `audio/final_mix.mp3` + `data/timeline.json`.
+4. **Episode data**: `.venv/bin/python scripts/update_episode.py` writes
    `studio/src/data/currentEpisode.json` (frames, callout timings, all beat props) and stages
    the mix into `studio/public/audio/`. Fix any `[storyboard] WARNING` it prints.
-4. **Render**: `scripts/render.sh` (steps 2-4 in one go) renders the 1080x1920 60fps MP4 with
+5. **Render**: `scripts/render.sh` (steps 3-5 in one go) renders the 1080x1920 60fps MP4 with
    Remotion and masters it for social (H.264 High, yuv420p BT.709, AAC 320k, faststart) to
    `output/<date>_<slug>.mp4`. Spot-check stills first if you changed visuals:
    `cd studio && node scripts/stills.mjs /tmp/stills 60 600 1200 --safe`.
-5. **Post package**: write `output/<slug>_post.md` with ready-to-post titles and hashtags for
+6. **Post package**: write `output/<slug>_post.md` with ready-to-post titles and hashtags for
    TikTok, Instagram Reels and YouTube Shorts, then append the episode to
    `data/episode_log.json` (date, slug, pillar, title, output file).
 
@@ -141,8 +163,10 @@ data/script.md                 Role 1 output
 data/timeline.json             resolved beat times (written by build_audio.py)
 data/episode_log.json          topic rotation log
 audio/voiceover.mp3            Role 3 voiceover   audio/final_mix.mp3  mixed + mastered audio
+audio/music_bed.mp3            fitted music bed   audio/voiceover_words.json  word timings of the take
 scripts/make_voiceover.py      ElevenLabs API / offline Kokoro TTS (per-beat timing)
 scripts/import_voiceover.py    ElevenLabs MCP take + word timestamps -> voiceover.mp3 + segments
+scripts/fit_music.py           ElevenLabs music take -> audio/music_bed.mp3 fitted to the video
 scripts/pf_timeline.py         shared timeline resolver (audio + video use the same frames)
 scripts/build_audio.py         procedural micro-SFX + side-chain ducking + loudness master
 scripts/update_episode.py      storyboard + timeline -> studio/src/data/currentEpisode.json

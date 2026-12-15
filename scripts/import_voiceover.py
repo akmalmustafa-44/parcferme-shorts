@@ -8,9 +8,10 @@ this script turns them into what the rest of the pipeline expects:
   audio/voiceover_segments.json  exact per-beat speech times (sha1-locked to the MP3)
 
 Words are matched to beats by count: each beat's voLine is split on whitespace, which is how
-ElevenLabs tokenises words too ("...but" and "Fermé!" stay one word). If the read is longer than
---max-sec it is sped up with rubberband (pitch kept) by at most --max-tempo, and every timestamp
-is scaled to match.
+ElevenLabs tokenises words too ("...but" and "Fermé!" stay one word). Dead air between lines is
+tightened first (every silence longer than --max-pause is shortened to it; the speech itself is
+untouched). Only if the read is still longer than --max-sec is it sped up with rubberband (pitch
+kept) by at most --max-tempo. Every timestamp is remapped to match.
 
     .venv/bin/python scripts/import_voiceover.py --audio take.mp3 --words audio/voiceover_words.json
 
@@ -26,6 +27,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pf_timeline import sha1_file  # noqa: E402
@@ -52,6 +55,57 @@ def norm(token: str) -> str:
     return re.sub(r"[^\w]", "", token.lower())
 
 
+def tighten_pauses(x: np.ndarray, sr: int, max_pause: float, lo: float, hi: float) -> tuple[np.ndarray, list[tuple[float, float]]]:
+    """Shorten silences longer than max_pause (between lo and hi seconds) to max_pause.
+
+    Returns the new audio and the removed [start, end) intervals in original seconds.
+    """
+    hop = sr // 100
+    n = len(x) // hop
+    rms = np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)
+    lev = 20 * np.log10(rms + 1e-9)
+    quiet = lev < max(-55.0, lev.max() - 45.0)
+    cuts = []
+    i = 0
+    while i < n:
+        if not quiet[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and quiet[j]:
+            j += 1
+        s, e = i / 100, j / 100
+        if s >= lo and e <= hi and e - s > max_pause:
+            keep = max_pause / 2
+            cuts.append((s + keep, e - keep))
+        i = j
+    if not cuts:
+        return x, []
+    xf = int(0.008 * sr)
+    pieces, pos = [], 0
+    for a, b in cuts:
+        ia, ib = int(a * sr), int(b * sr)
+        pieces.append(x[pos:ia])
+        pos = ib
+    pieces.append(x[pos:])
+    out = pieces[0]
+    ramp_out, ramp_in = np.linspace(1, 0, xf), np.linspace(0, 1, xf)
+    for piece in pieces[1:]:
+        joint = out[-xf:] * ramp_out + piece[:xf] * ramp_in
+        out = np.concatenate([out[:-xf], joint, piece[xf:]])
+    return out, cuts
+
+
+def remap(t: float, cuts: list[tuple[float, float]]) -> float:
+    shift = 0.0
+    for a, b in cuts:
+        if t >= b:
+            shift += b - a
+        elif t > a:
+            shift += t - a
+    return t - shift
+
+
 def probe_duration(path: Path) -> float:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
@@ -69,6 +123,7 @@ def main() -> int:
     ap.add_argument("--max-sec", type=float, default=52.0, help="longest allowed read (SOP: 44-52s)")
     ap.add_argument("--max-tempo", type=float, default=1.10, help="never speed up more than this")
     ap.add_argument("--tempo", type=float, help="force a tempo instead of fitting to --max-sec")
+    ap.add_argument("--max-pause", type=float, default=0.32, help="longest silence kept between words (0 = keep all)")
     args = ap.parse_args()
 
     beats = json.loads(Path(args.storyboard).read_text())["beats"]
@@ -94,11 +149,23 @@ def main() -> int:
         print(f"[import] {mismatches} words differ from the storyboard text; is this the right take?")
         return 1
 
-    src = Path(args.audio)
-    speech_end = words[-1][2]
-    tempo = args.tempo or min(args.max_tempo, max(1.0, speech_end / args.max_sec))
+    import soundfile as sf
+
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    sr = 48000
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(args.audio), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"],
+                         check=True, capture_output=True).stdout
+    audio = np.frombuffer(raw, np.float32).astype(np.float64)
+    cuts: list[tuple[float, float]] = []
+    if args.max_pause > 0:
+        audio, cuts = tighten_pauses(audio, sr, args.max_pause, lo=words[0][2], hi=words[-1][1])
+    removed = sum(b - a for a, b in cuts)
+    segments_src = [(bid, remap(a, cuts), remap(z, cuts)) for bid, a, z in segments_src]
+    speech_end = remap(words[-1][2], cuts)
+    tight = out.with_name("_voiceover_tight.wav")
+    sf.write(tight, audio.astype(np.float32), sr, subtype="FLOAT")
+    tempo = args.tempo or min(args.max_tempo, max(1.0, speech_end / args.max_sec))
     end_out = speech_end / tempo
     fade_st = max(0.0, end_out - 0.05)
     chain = []
@@ -107,10 +174,11 @@ def main() -> int:
     # cut at the last word, soften the edge, then leave a short tail of room tone
     chain += [f"atrim=end={end_out + 0.04:.3f}", f"afade=t=out:st={fade_st:.3f}:d=0.09", "apad=pad_dur=0.3"]
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", ",".join(chain),
+        ["ffmpeg", "-v", "error", "-y", "-i", str(tight), "-af", ",".join(chain),
          "-ar", "48000", "-ac", "1", "-b:a", "192k", str(out)],
         check=True,
     )
+    tight.unlink()
     engine = f"elevenlabs-mcp:{meta.get('voice_id', 'unknown')}"
     segments = [
         {"id": bid, "start": round(a / tempo, 4), "end": round(z / tempo, 4), "engine": engine}
@@ -118,9 +186,10 @@ def main() -> int:
     ]
     seg_path = out.with_name("voiceover_segments.json")
     seg_path.write_text(json.dumps({"sha1": sha1_file(out), "engine": engine, "tempo": round(tempo, 4),
-                                    "segments": segments}, indent=2) + "\n")
+                                    "pauses_removed_sec": round(removed, 3), "segments": segments}, indent=2) + "\n")
     dur = probe_duration(out)
-    print(f"[import] {len(beats)} beats, {expected} words, tempo x{tempo:.3f}, speech {end_out:.2f}s, file {dur:.2f}s")
+    print(f"[import] {len(beats)} beats, {expected} words, {len(cuts)} long pauses tightened (-{removed:.2f}s), "
+          f"tempo x{tempo:.3f}, speech {end_out:.2f}s, file {dur:.2f}s")
     for s in segments:
         print(f"  beat {s['id']:>2}: {s['start']:6.2f} -> {s['end']:6.2f}  ({s['end'] - s['start']:.2f}s)")
     if not 44.0 <= end_out <= args.max_sec + 0.05:

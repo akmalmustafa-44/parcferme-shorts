@@ -12,13 +12,15 @@ under the voiceover:
   * blip    when the tyre compound swaps (stripe colour change)
   * sizzle  when the brakes start glowing
   * card    soft rise when an info card slides in
-  * music   optional bed (audio/music_bed.mp3 or --music), looped + ducked
+  * music   optional bed (audio/music_bed.mp3 or --music), levelled against the voice
+            (--music-db, default -9 dB) and ducked a further --music-duck-db under speech
 
 The SFX bus is side-chain ducked under the voice (fast attack, smooth release), the mix is
 loudness-normalised to -14 LUFS / -1.5 dBTP (two-pass ffmpeg loudnorm) and written to
 audio/final_mix.mp3. The resolved timeline is saved to data/timeline.json for the video.
 
-Usage:  .venv/bin/python scripts/build_audio.py [--sfx-gain-db 0] [--duck-db -8] [--music path]
+Usage:  .venv/bin/python scripts/build_audio.py [--sfx-gain-db 0] [--duck-db -7] [--music path]
+                                                [--music-db -9] [--music-duck-db -5] [--no-music]
 """
 from __future__ import annotations
 
@@ -203,6 +205,16 @@ def duck_curve(vo_mono: np.ndarray, depth_db: float, thresh_db: float = -36.0, a
     return 10 ** (gains / 20)
 
 
+def active_rms_db(x: np.ndarray, floor_db: float = 30.0) -> float:
+    """RMS level (dBFS) over the 10 ms frames within floor_db of the loudest one (skips silence)."""
+    hop = SR // 100
+    n = len(x) // hop
+    rms = np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)
+    lev = 20 * np.log10(rms + 1e-9)
+    active = rms[lev > lev.max() - floor_db]
+    return float(20 * np.log10(np.sqrt(np.mean(active**2)) + 1e-9))
+
+
 def loudnorm_encode(wav_in: Path, mp3_out: Path, target_i: float = -14.0, tp: float = -1.5) -> dict:
     first = subprocess.run(
         ["ffmpeg", "-hide_banner", "-i", str(wav_in), "-af", f"loudnorm=I={target_i}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
@@ -226,6 +238,9 @@ def main() -> int:
     ap.add_argument("--vo", default=str(ROOT / "audio" / "voiceover.mp3"))
     ap.add_argument("--out", default=str(ROOT / "audio" / "final_mix.mp3"))
     ap.add_argument("--music", default=str(ROOT / "audio" / "music_bed.mp3"), help="optional music bed (ignored if missing)")
+    ap.add_argument("--no-music", action="store_true", help="leave the music bed out")
+    ap.add_argument("--music-db", type=float, default=-9.0, help="bed level vs the voice (RMS) between lines")
+    ap.add_argument("--music-duck-db", type=float, default=-5.0, help="extra bed attenuation while the voice speaks")
     ap.add_argument("--sfx-gain-db", type=float, default=0.0, help="overall SFX trim")
     ap.add_argument("--duck-db", type=float, default=-7.0, help="SFX attenuation while the voice is active")
     ap.add_argument("--keep-stems", action="store_true", help="also write audio/stems/*.wav")
@@ -286,15 +301,21 @@ def main() -> int:
     gain = duck_curve(vo_bus.mean(axis=1), args.duck_db)[:, None]
     mix = vo_bus + sfx * gain
 
+    music_bus = np.zeros_like(mix)
     music_path = Path(args.music)
-    if music_path.exists():
+    if music_path.exists() and not args.no_music:
         music = load_audio(music_path, SR, 2)
         reps = int(np.ceil(n / len(music)))
         music = np.tile(music, (reps, 1))[:n]
-        fade = np.clip(np.arange(n) / (0.4 * SR), 0, 1) * np.clip((n - np.arange(n)) / (1.2 * SR), 0, 1)
-        music_gain = duck_curve(vo_bus.mean(axis=1), -10.0, release=0.4)[:, None]
-        mix += music * fade[:, None] * music_gain * db(-20)
-        print(f"[mix] music bed: {music_path.relative_to(ROOT) if music_path.is_relative_to(ROOT) else music_path}")
+        fade = np.clip(np.arange(n) / (0.05 * SR), 0, 1) * np.clip((n - np.arange(n)) / (1.2 * SR), 0, 1)
+        # level the bed against the voice, whatever loudness the track was generated at
+        vo_level, mus_level = active_rms_db(vo_bus.mean(axis=1)), active_rms_db(music.mean(axis=1))
+        trim = args.music_db - (mus_level - vo_level)
+        music_gain = duck_curve(vo_bus.mean(axis=1), args.music_duck_db, attack=0.06, release=0.5)[:, None]
+        music_bus = music * fade[:, None] * music_gain * db(trim)
+        mix += music_bus
+        rel = music_path.relative_to(ROOT) if music_path.is_relative_to(ROOT) else music_path
+        print(f"[mix] music bed: {rel} ({args.music_db:+.0f} dB vs voice, {args.music_db + args.music_duck_db:+.0f} dB under speech)")
 
     peak = float(np.max(np.abs(mix)))
     if peak > 0.98:
@@ -310,6 +331,7 @@ def main() -> int:
         stems.mkdir(exist_ok=True)
         sf.write(stems / "sfx.wav", (sfx * gain).astype(np.float32), SR, subtype="FLOAT")
         sf.write(stems / "voice.wav", vo_bus.astype(np.float32), SR, subtype="FLOAT")
+        sf.write(stems / "music.wav", music_bus.astype(np.float32), SR, subtype="FLOAT")
     measured = loudnorm_encode(tmp_wav, out)
     tmp_wav.unlink()
 
