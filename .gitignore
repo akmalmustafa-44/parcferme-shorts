@@ -10,3 +10,5 @@ audio/_mix_premaster.wav
 audio/voiceover_raw.mp3
 *.log
 .DS_Store
+# Local secrets written by `elevenlabs onboard`
+/.env
