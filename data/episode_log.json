@@ -38,7 +38,17 @@
       "output": "output/2026-12-15_f1-engine-1000hp.mp4",
       "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector, take 2 (generation BzQOzSQAVAxBW1NxRJxN), natural speed, pauses capped at 0.32s",
       "music": "ElevenLabs Music v2.5, original instrumental high-voltage motorsport-electronic bed at 128 BPM (generation xZmYzmGbdhj0ZF4GlLrl), fitted with scripts/fit_music.py"
+    },
+    {
+      "date": "2026-12-15",
+      "slug": "f1-steering-wheel-buttons",
+      "pillar": "Steering Wheel Buttons",
+      "title": "What Do All the Buttons on an F1 Steering Wheel Do?",
+      "output": "output/2026-12-15_f1-steering-wheel-buttons.mp4",
+      "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector, take 1 (generation FTHIy0W2XR4OaLYMi8nL, closest pitch to episode 1), natural speed, pauses capped at 0.32s",
+      "music": "ElevenLabs Music v2.5, original instrumental high-tech motorsport-electronic bed at 128 BPM (generation mDWwfrh5PQfywk2bUTVl), fitted with scripts/fit_music.py",
+      "visuals": "new procedural steering wheel + 15 new camera presets (driver POV, high orbit, low front-left hero, wheel close-ups); none of the episode 1-3 angles"
     }
   ],
-  "next_pillar": "Steering Wheel Buttons"
+  "next_pillar": "Virtual Safety Car"
 }

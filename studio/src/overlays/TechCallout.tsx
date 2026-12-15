@@ -16,6 +16,8 @@ export interface TechCalloutProps {
   theme: ThemeColors;
   accent: string;
   captionPosition: "top" | "bottom";
+  /** Optional explicit vertical leg in px (+ = label below the anchor), e.g. to clear a close-up. */
+  dyOverride?: number | null;
 }
 
 const CHAR_W = 23.5; // approx advance of Titillium 700 @ 40px, uppercase
@@ -29,6 +31,7 @@ export const TechCallout: React.FC<TechCalloutProps> = ({
   theme,
   accent,
   captionPosition,
+  dyOverride,
 }) => {
   if (local < 0 || !anchor.visible) return null;
 
@@ -47,6 +50,7 @@ export const TechCallout: React.FC<TechCalloutProps> = ({
   if (ay + dy > SAFE.bottom - 70) dy = -D;
   if (ay + dy < SAFE.top + 380 && captionPosition === "top") dy = D;
   if (ay + dy < SAFE.top + 60) dy = D;
+  if (dyOverride != null) dy = dyOverride;
   const dir = ax < (SAFE.left + SAFE.right) / 2 ? 1 : -1;
   const ex = ax + dir * 110;
   const ey = Math.min(SAFE.bottom - 60, Math.max(SAFE.top + 60, ay + dy));

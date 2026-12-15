@@ -8,6 +8,7 @@ import type { ThemeColors } from "../lib/theme";
 import { Airflow } from "./Airflow";
 import { CameraRig } from "./CameraRig";
 import { F1Car3D } from "./F1Car3D";
+import { SteeringWheel3D } from "./SteeringWheel3D";
 import { StudioBackdrop } from "./StudioBackdrop";
 
 export const Scene3D: React.FC<{
@@ -41,6 +42,7 @@ export const Scene3D: React.FC<{
       wheelAngle={scene.wheelAngle}
       contactShadowOpacity={theme.contactShadowOpacity}
     />
+    <SteeringWheel3D state={scene.wheel} />
     <Airflow opacity={scene.airflow} time={scene.flowTime} drsOpen={scene.drsOpen} themeMix={scene.themeMix} />
   </ThreeCanvas>
 );

@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
-import { FONT_DISPLAY, luminance, SAFE, SAFE_CENTER_X, type ThemeColors } from "../lib/theme";
+import { FONT_DISPLAY, luminance, SAFE, SAFE_CENTER_X, withAlpha, type ThemeColors } from "../lib/theme";
 
 /**
  * 2-4 word bold kinetic caption. Words pop in one after another (scale + lift + tilt),
@@ -81,6 +81,8 @@ export const KineticCaption: React.FC<KineticCaptionProps> = ({
               padding: hi ? `0 ${fontSize * 0.16}px` : 0,
               borderRadius: hi ? fontSize * 0.14 : 0,
               boxShadow: hi && luminance(highlightColor) > 0.8 ? `inset 0 0 0 4px ${theme.text}` : undefined,
+              // Soft studio-coloured halo keeps plain words legible over busy 3D close-ups.
+              textShadow: hi ? undefined : `0 0 5px ${withAlpha(theme.bg, 0.8)}, 0 0 16px ${withAlpha(theme.bg, 0.65)}`,
               opacity: appear,
               transform: `translateY(${(1 - s) * 46}px) scale(${0.55 + 0.45 * s}) rotate(${(1 - s) * (hi ? -9 : -5) + (hi ? -2 : 0)}deg)`,
               transformOrigin: "50% 80%",

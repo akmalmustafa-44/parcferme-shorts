@@ -12,6 +12,8 @@ under the voiceover:
   * blip    when the tyre compound swaps (stripe colour change)
   * sizzle  when the brakes start glowing
   * card    soft rise when an info card slides in
+  * click   steering-wheel presses (wheelPress / wheelPressSec): button tick, rotary detents,
+            paddle snap, shift-light beeps, quick-release clack
   * music   optional bed (audio/music_bed.mp3 or --music), levelled against the voice
             (--music-db, default -9 dB) and ducked a further --music-duck-db under speech
 
@@ -173,6 +175,56 @@ def sizzle(dur: float = 0.9) -> np.ndarray:
     return pan_stereo(mono, 0.2)
 
 
+def tick(freq: float = 3400.0, body_hz: float = 240.0, dur: float = 0.07) -> np.ndarray:
+    """Crisp switch click: filtered noise transient + short metallic ring + tiny body thump."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = signal.sosfilt(signal.butter(2, 2500, "highpass", fs=SR, output="sos"), RNG.standard_normal(n))
+    transient = noise * env_adsr(n, 0.0002, 0.0016)
+    ring = np.sin(2 * np.pi * freq * t) * env_adsr(n, 0.0004, 0.006)
+    body = np.sin(2 * np.pi * body_hz * t) * env_adsr(n, 0.0008, 0.012)
+    mono = transient + 0.6 * ring + 0.5 * body
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def wheel_sfx(control: str) -> tuple[np.ndarray | None, float]:
+    """(clip, gain dB) for a steering-wheel press (None for silent cue_* marks)."""
+    if control.startswith("cue_"):
+        return None, 0.0
+    if control.startswith("btn_"):
+        return tick(3600.0, 260.0), -15.0
+    if control.startswith("rotary_"):
+        a, b = tick(4300.0, 320.0, 0.05), tick(3900.0, 300.0, 0.05)
+        clip = np.zeros((int(0.12 * SR), 2))
+        clip[: len(a)] += a
+        k = int(0.045 * SR)
+        clip[k : k + len(b)] += 0.8 * b
+        return clip, -16.0
+    if control == "paddle_shift":
+        return clack(0.16), -17.0
+    if control == "paddle_clutch":
+        return clack(0.2), -18.0
+    if control == "quick_release":
+        return clack(0.24), -14.0
+    if control == "shift_lights":
+        n = int(0.26 * SR)
+        t = np.arange(n) / SR
+        out = np.zeros(n)
+        for t0 in (0.0, 0.085, 0.17):
+            tt = np.maximum(t - t0, 0)
+            out += (t >= t0) * np.sin(2 * np.pi * 2093.0 * tt) * np.exp(-tt / 0.03) * np.clip(tt / 0.002, 0, 1)
+        out /= np.max(np.abs(out)) + 1e-9
+        return pan_stereo(out, 0.0), -22.0
+    return tick(), -16.0
+
+
+def wheel_press_times(b: dict) -> list[tuple[str, float]]:
+    """Mirror of wheelPressTimes() in studio/src/lib/timeline.ts."""
+    secs = b.get("wheelPressSec") or []
+    return [(c, secs[i] if i < len(secs) else 0.45 + 0.5 * i) for i, c in enumerate(b.get("wheelPress") or [])]
+
+
 def card_rise(dur: float = 0.42) -> np.ndarray:
     n = int(dur * SR)
     t = np.arange(n) / SR
@@ -303,6 +355,13 @@ def main() -> int:
             at = t["start"] + delay + 0.04
             place(sfx, clack(), at, -16 + g)
             events.append((at, "clack"))
+        for control, at_local in wheel_press_times(b):
+            at = t["startFrame"] / fps + at_local
+            clip, gain = wheel_sfx(control)
+            if clip is None:
+                continue
+            place(sfx, clip, at, gain + g)
+            events.append((at, "click"))
         if b.get("calloutLabel") and b.get("calloutTarget"):
             place(sfx, pop(freq=1150 + 90 * (i % 4)), t["calloutSec"], -14 + g)
             events.append((t["calloutSec"], "pop"))

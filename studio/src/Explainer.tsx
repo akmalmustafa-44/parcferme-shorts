@@ -3,6 +3,7 @@ import { AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, useDelayRender, 
 import { ensureFonts } from "./fonts";
 import { getCameraState } from "./lib/camera";
 import { getAnchor } from "./lib/carSpec";
+import { getWheelAnchor, isWheelTarget } from "./lib/wheelSpec";
 import { blendTheme, BRAND, SAFE, withAlpha } from "./lib/theme";
 import { getSceneState } from "./lib/timeline";
 import { InfoCard } from "./overlays/InfoCard";
@@ -55,10 +56,17 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
 
   let callout: React.ReactNode = null;
   if (beat.calloutLabel && beat.calloutTarget) {
-    const world = getAnchor(beat.calloutTarget, scene.drsOpen);
-    // Mirror the anchor to whichever side of the car faces the camera.
-    const side = Math.sign(camera.position[2] - camera.target[2]) || 1;
-    const anchor = projectToScreen([world[0], world[1], Math.abs(world[2]) * side], camera, width, height);
+    let point: [number, number, number];
+    if (isWheelTarget(beat.calloutTarget)) {
+      // Steering-wheel parts follow the wheel wherever it is (cockpit or hero prop).
+      point = getWheelAnchor(beat.calloutTarget, scene.wheel.pose);
+    } else {
+      const world = getAnchor(beat.calloutTarget, scene.drsOpen);
+      // Mirror the anchor to whichever side of the car faces the camera.
+      const side = Math.sign(camera.position[2] - camera.target[2]) || 1;
+      point = [world[0], world[1], Math.abs(world[2]) * side];
+    }
+    const anchor = projectToScreen(point, camera, width, height);
     callout = (
       <TechCallout
         label={beat.calloutLabel}
@@ -69,6 +77,7 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
         theme={theme}
         accent={highlight}
         captionPosition={captionPosition}
+        dyOverride={beat.calloutDy}
       />
     );
   }

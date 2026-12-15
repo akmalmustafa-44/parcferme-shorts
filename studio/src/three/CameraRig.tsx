@@ -16,6 +16,7 @@ export const applyCamera = (cam: THREE.PerspectiveCamera, state: CameraState, wi
   cam.position.set(...state.position);
   cam.up.set(0, 1, 0);
   cam.lookAt(new THREE.Vector3(...state.target));
+  if (state.roll) cam.rotateZ((state.roll * Math.PI) / 180);
   cam.fov = state.fov;
   cam.aspect = width / height;
   cam.near = 0.05;

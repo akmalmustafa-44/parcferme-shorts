@@ -60,7 +60,7 @@ Every beat **must** specify:
 
 | field | values |
 |---|---|
-| `cameraPreset` | `hero_3q`, `top_down`, `side_aero`, `rear_drs_closeup`, `front_wing_closeup`, `wheel_tire_closeup` (+ extras: `rear_3q`, `cockpit_halo`, `low_front`) |
+| `cameraPreset` | car: `hero_3q`, `top_down`, `side_aero`, `rear_drs_closeup`, `front_wing_closeup`, `wheel_tire_closeup`, `rear_3q`, `cockpit_halo`, `low_front`, `pov_cockpit` (driver's eye), `cockpit_top`, `orbit_high` (fast high orbit), `hero_left_low`; steering wheel (needs `heroWheel: true`): `wheel_face`, `wheel_orbit`, `wheel_top`, `wheel_back`, `wheel_under`, `wheel_macro` (screen), `wheel_3q_left`, `wheel_3q_right`, `wheel_dutch` (tilted), `wheel_side`, `wheel_hub` |
 | `drsOpen` | `true` / `false`: rear upper flap physically opens/closes (also use for 2026 straight-mode) |
 | `tireCompound` | `soft` (red #E10600), `medium` (yellow #FFD700), `hard` (white #F4F1EA), `intermediate` (green), `wet` (blue) |
 | `showAirflow` | `true` / `false`: cyan streamlines over wings/body, red underfloor flow |
@@ -71,13 +71,28 @@ Every beat **must** specify:
 Plus: `id`, `durationSec` (target, 2.5-3.5), `voLine`, and, as needed, `calloutTarget`
 (required with a label: `tire_fl`, `tire_rl`, `brake_fl`, `front_wing`,
 `front_wing_endplate`, `nose`, `halo`, `cockpit`, `sidepod`, `airbox`, `engine_cover_fin`,
-`rear_wing`, `drs_flap`, `floor`, `diffuser`, `front_suspension`, `rear_suspension`),
+`rear_wing`, `drs_flap`, `floor`, `diffuser`, `front_suspension`, `rear_suspension`, and on the
+steering wheel `wheel_display`, `wheel_shift_lights`, `btn_pit`, `btn_radio`, `btn_drink`,
+`btn_overtake`, `rotary_left`, `rotary_right`, `paddle_shift`, `paddle_clutch`, `wheel_grip`,
+`wheel_hub`), `calloutDy` (px from the anchor to the label, + = below, when the auto route
+lands on the subject in a close-up),
 `captionPosition` (`top` default | `bottom`), `highlightColor`, per-beat `theme` override,
 `speed` (wheel/airflow speed, 0.7-1.6), `frontFlapOpen`, `drsOpenFrom` / `frontFlapOpenFrom`
 (flap state at the start of the beat, default the previous beat's: lets a flap open or shut on
 screen, e.g. beat 1 snapping open), `flapDelaySec` (when the flaps move after the cut, default
 ~0.12s: time it to the word, e.g. "slams"; the clack SFX follows), and `infoCard`
 (`{"type":"compound_compare"}` or `{"type":"stat","value":"2","label":"..."}`).
+
+Steering-wheel fields (`studio/src/three/SteeringWheel3D.tsx`): `heroWheel` (the wheel flies
+out of the cockpit and floats 3x size in front of the nose for the `wheel_*` presets; `false`
+flies it back in) + `heroWheelFrom`, `wheelMoveDelaySec`; `wheelPress` (list of `btn_radio`,
+`btn_drink`, `btn_neutral`, `btn_pit`, `btn_overtake`, `btn_mark`, `rotary_left`,
+`rotary_right`, `paddle_shift` (each pull upshifts the gear on the screen), `paddle_clutch`
+(1st pull holds, 2nd releases), `shift_lights` (LEDs hit full and flash), `quick_release`
+(column slides off the hub), or silent `cue_warning`) with `wheelPressSec` (beat-local seconds,
+time each to its word: build_audio.py adds a matching click/clack); `wheelDisplay` (`gear`,
+`dash`, `pit`, `radio`, `drink`, `bbal`, `diff`, `overtake`; default follows the last press);
+`wheelLift` (+ `wheelLiftDelaySec`) lifts the wheel off in the cockpit.
 
 Direction rules:
 - **Never the same `cameraPreset` twice in a row**: the camera springs to a new preset at
@@ -86,7 +101,12 @@ Direction rules:
   DRS -> `rear_drs_closeup` + `drsOpen` toggling; aero -> `side_aero`/`top_down` + airflow).
 - Use the carbon studio for drama sections (heat, braking, night races), light studio otherwise.
 - Use an `infoCard` at most twice per episode; card beats work best with `low_front`/`hero_3q`.
-- Last beat: `hero_3q` + payoff caption (e.g. `["FOLLOW", "*PARC FERMÉ*"]`).
+- **Vary the angles between episodes** (viewer feedback after episode 3: "nak view yang lain,
+  taknak angle yang sama"): check the previous episode's presets in `data/storyboard.json`
+  history / `data/episode_log.json` and lead with angles it did not use; add a new preset in
+  `studio/src/lib/camera.ts` (+ `CAMERAS` in update_episode.py) when the topic needs one.
+- Last beat: a wide car shot (`hero_3q`, `hero_left_low`, `orbit_high`) + payoff caption
+  (e.g. `["FOLLOW", "*PARC FERMÉ*"]`).
 - Captions/callouts are kept inside the TikTok/Reels safe zone automatically (no text in the
   top 220px, bottom 380px or right 140px). Don't fight it with manual positions.
 
@@ -183,6 +203,10 @@ studio/                        Remotion project
   src/three/F1Car3D.tsx        procedural F1 car (nose, front wing + endplates, halo, sidepods,
                                engine-cover fin, wishbones, spinning wheels w/ compound stripes,
                                glowing brake discs, DRS flap on a trailing-edge pivot)
+  src/three/SteeringWheel3D.tsx procedural steering wheel (live LCD, 15 shift LEDs, buttons,
+                               rotaries, shift + clutch paddles, quick-release hub)
+  src/three/wheelScreen.ts     canvas drawing for the wheel's LCD modes + face decal
+  src/lib/wheelSpec.ts         wheel layout, cockpit/hero poses, wheel callout anchors
   src/three/Airflow.tsx        animated cyan/red streamlines (bend with the DRS flap)
   src/three/StudioBackdrop.tsx light (#F3F4F6) / carbon (#111318) infinite studio, lights, shadows
   src/lib/camera.ts            spring-interpolated camera presets with per-beat drift

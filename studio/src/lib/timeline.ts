@@ -1,6 +1,7 @@
 import { spring, type SpringConfig } from "remotion";
 import type { Beat, Episode, TireCompound } from "../types";
 import { COMPOUND_COLORS, mixHex } from "./theme";
+import { wheelPose, type WheelPose } from "./wheelSpec";
 
 /**
  * Everything animated in the video is a pure function of (episode, frame), so the 3D
@@ -73,7 +74,167 @@ export interface SceneState {
   tirePulse: number; // 0..1 flash when the compound changes
   wheelAngle: number; // radians, cumulative
   flowTime: number; // seconds of airflow animation (speed-scaled)
+  wheel: WheelState;
 }
+
+/** Steering wheel state for one frame (see lib/wheelSpec.ts for the model). */
+export interface WheelState {
+  pose: WheelPose;
+  hero: number; // 0 cockpit .. 1 hero prop
+  glow: Record<string, number>; // per button: 0 idle .. ~2.2 flash after a press
+  push: Record<string, number>; // per button: 0..1 press-in pulse
+  rotary: Record<string, number>; // radians per rotary
+  clicks: Record<string, number>; // completed rotary clicks this beat
+  paddleShift: number; // 0..1 pull
+  paddleClutch: number; // 0..1 pull
+  release: number; // 0..1 quick-release: column slides off the hub
+  releaseFlash: number; // 0..1 collar flash at the release
+  gear: number;
+  rpm: number; // 0..1 shift-light fill (>= 1 flashes)
+  display: string;
+  displayT: number; // seconds since the display mode last changed
+  cues: Record<string, number>; // seconds since each cue_* mark (negative = not yet)
+  t: number; // beat-local seconds
+  time: number; // global seconds
+}
+
+const DISPLAY_FOR: Record<string, string> = {
+  btn_pit: "pit",
+  btn_radio: "radio",
+  btn_drink: "drink",
+  btn_overtake: "overtake",
+  rotary_left: "bbal",
+  rotary_right: "diff",
+};
+
+const HERO_SPRING: Partial<SpringConfig> = { damping: 15, stiffness: 105, mass: 0.9 };
+
+/** Press times for a beat: explicit wheelPressSec, else 0.45s then every 0.5s. */
+export const wheelPressTimes = (beat: Beat): { id: string; at: number }[] =>
+  (beat.wheelPress ?? []).map((id, i) => ({ id, at: beat.wheelPressSec?.[i] ?? 0.45 + 0.5 * i }));
+
+const smooth = (x: number) => {
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+};
+
+const getWheelState = (ctx: BeatContext, frame: number, fps: number): WheelState => {
+  const { beat, prev, local } = ctx;
+  const t = local / fps;
+  const b = (v: boolean | undefined) => (v ? 1 : 0);
+  const delay = Math.round((beat.wheelMoveDelaySec ?? 0) * fps);
+  const hero = springBetween(b(beat.heroWheelFrom ?? prev?.heroWheel ?? beat.heroWheel), b(beat.heroWheel), local, fps, HERO_SPRING, delay);
+  const liftDelay = beat.wheelLiftDelaySec != null ? Math.round(beat.wheelLiftDelaySec * fps) : delay;
+  const lift = springBetween(b(prev?.wheelLift), b(beat.wheelLift), local, fps, { damping: 14, stiffness: 120, mass: 0.8 }, liftDelay);
+  const pose = wheelPose(hero, lift, frame / fps);
+
+  const presses = wheelPressTimes(beat);
+  const glow: Record<string, number> = {};
+  const push: Record<string, number> = {};
+  const rotary: Record<string, number> = {};
+  const clicks: Record<string, number> = {};
+  let paddleShift = 0;
+  let clutchPresses = 0;
+  let clutchAt = -1;
+  let shifts = 0;
+  let display = beat.wheelDisplay ?? "gear";
+  let displayAt = 0;
+  for (const p of presses) {
+    const dt = t - p.at;
+    if (p.id.startsWith("btn_")) {
+      if (dt >= 0) glow[p.id] = Math.max(glow[p.id] ?? 0, 1 + 1.2 * Math.exp(-dt * 5));
+      push[p.id] = Math.max(push[p.id] ?? 0, Math.exp(-(((dt - 0.05) / 0.06) ** 2)));
+    } else if (p.id.startsWith("rotary_")) {
+      rotary[p.id] = (rotary[p.id] ?? 0) + (Math.PI / 5) * smooth(dt / 0.12);
+      if (dt >= 0.06) clicks[p.id] = (clicks[p.id] ?? 0) + 1;
+      if (dt >= 0) glow[p.id] = Math.max(glow[p.id] ?? 0, 1 + 1.2 * Math.exp(-dt * 5));
+    } else if (p.id === "paddle_shift") {
+      // Pull in 0.05s, hold 0.1s, release in 0.12s.
+      const pull = dt < 0 ? 0 : dt < 0.05 ? dt / 0.05 : dt < 0.15 ? 1 : Math.max(0, 1 - (dt - 0.15) / 0.12);
+      paddleShift = Math.max(paddleShift, pull);
+      if (dt >= 0.03) shifts++;
+    } else if (p.id === "paddle_clutch") {
+      if (dt >= 0) {
+        clutchPresses++;
+        clutchAt = p.at;
+      }
+    }
+    const mode = DISPLAY_FOR[p.id];
+    if (mode && !beat.wheelDisplay && dt >= 0.04) {
+      display = mode;
+      displayAt = p.at + 0.04;
+    }
+  }
+  let release = 0;
+  let releaseFlash = 0;
+  for (const p of presses) {
+    if (p.id !== "quick_release") continue;
+    const dt = t - p.at;
+    release = Math.max(release, smooth(dt / 0.28));
+    if (dt >= 0) releaseFlash = Math.max(releaseFlash, Math.exp(-dt * 2.5));
+  }
+  // Clutch toggles: odd presses pull and hold, even presses release.
+  const clutchDt = t - clutchAt;
+  const paddleClutch = clutchPresses % 2 === 1 ? smooth(clutchDt / 0.09) : clutchAt >= 0 ? 1 - smooth(clutchDt / 0.12) : 0;
+
+  // Shift lights: rise to full at each shift moment, flash, drop on the upshift.
+  const speed = beat.speed ?? 1;
+  const events: { full: number; drop: number }[] = [];
+  for (const p of presses) {
+    if (p.id === "paddle_shift") events.push({ full: p.at - 0.1, drop: p.at + 0.03 });
+    if (p.id === "shift_lights") events.push({ full: p.at, drop: p.at + 0.75 });
+  }
+  events.sort((a, c) => a.full - c.full);
+  const period = 1.25 / Math.max(0.6, speed);
+  let cursor = events.length ? events[events.length - 1].drop : 0.15 * ((beat.id * 7) % 5);
+  while (cursor < t + period) {
+    cursor += period;
+    events.push({ full: cursor - 0.12, drop: cursor });
+  }
+  let rpm = 0.3;
+  let lastDrop = -0.6;
+  for (const e of events) {
+    if (t < e.full) {
+      const span = Math.max(0.15, e.full - lastDrop);
+      rpm = 0.32 + 0.68 * Math.min(1, Math.max(0, (t - lastDrop) / span)) ** 0.85;
+      break;
+    }
+    if (t < e.drop) {
+      rpm = 1;
+      break;
+    }
+    lastDrop = e.drop;
+  }
+
+  // Upshifts climb to the speed-based gear by the end of the beat.
+  const baseGear = Math.min(8, Math.max(3, Math.round(3 + speed * 3)));
+  const totalShifts = presses.filter((p) => p.id === "paddle_shift").length;
+  const gear = Math.min(8, Math.max(1, baseGear - totalShifts + shifts));
+
+  // cue_* presses are silent timing marks for the display (e.g. cue_warning).
+  const cues: Record<string, number> = {};
+  for (const p of presses) if (p.id.startsWith("cue_")) cues[p.id] = t - p.at;
+
+  return {
+    pose,
+    hero,
+    glow,
+    push,
+    rotary,
+    clicks,
+    paddleShift,
+    paddleClutch,
+    release,
+    releaseFlash,
+    gear,
+    rpm,
+    display,
+    displayT: t - displayAt,
+    cues,
+    t,
+    time: frame / fps,
+  };
+};
 
 const BASE_WHEEL_RATE = 7.5; // rad/s at speed 1 (kept well under the 10-spoke aliasing limit)
 const cumulativeCache = new Map<string, { wheel: Float64Array; flow: Float64Array }>();
@@ -164,5 +325,6 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     tirePulse,
     wheelAngle: cum.wheel[f],
     flowTime: cum.flow[f],
+    wheel: getWheelState(ctx, frame, fps),
   };
 };

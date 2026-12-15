@@ -20,10 +20,17 @@ BEAT_FIELDS = [
     "cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "calloutTarget",
     "captionWords", "captionPosition", "highlightColor", "theme", "speed", "frontFlapOpen", "infoCard", "voLine",
     "drsOpenFrom", "frontFlapOpenFrom", "flapDelaySec",
+    "heroWheel", "heroWheelFrom", "wheelLift", "wheelMoveDelaySec", "wheelLiftDelaySec", "wheelPress", "wheelPressSec",
+    "wheelDisplay", "calloutDy",
 ]
 REQUIRED = ["cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "captionWords"]
 CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_closeup", "wheel_tire_closeup",
-           "rear_3q", "cockpit_halo", "low_front"}
+           "rear_3q", "cockpit_halo", "low_front",
+           # Episode 4+: driver POV, cockpit, orbit, front-left hero and steering-wheel close-ups.
+           "pov_cockpit", "cockpit_top", "orbit_high", "hero_left_low", "wheel_face", "wheel_orbit", "wheel_top",
+           "wheel_back", "wheel_under", "wheel_macro", "wheel_3q_left", "wheel_3q_right", "wheel_dutch", "wheel_side",
+           "wheel_hub"}
+WHEEL_CAMERAS = {c for c in CAMERAS if c.startswith("wheel_")}
 COMPOUNDS = {"soft", "medium", "hard", "intermediate", "wet"}
 
 
@@ -46,6 +53,8 @@ def validate(sb: dict) -> list[str]:
             problems.append(f"beat {b.get('id')}: captionWords should be 2-4 words, got {words}")
         if b.get("calloutLabel") and not b.get("calloutTarget"):
             problems.append(f"beat {b.get('id')}: calloutLabel needs a calloutTarget")
+        if b.get("cameraPreset") in WHEEL_CAMERAS and not b.get("heroWheel"):
+            problems.append(f"beat {b.get('id')}: {b.get('cameraPreset')} frames the hero wheel; set heroWheel: true")
     for a, b in zip(beats, beats[1:]):
         if a.get("cameraPreset") == b.get("cameraPreset"):
             problems.append(f"beats {a['id']}->{b['id']}: same cameraPreset twice in a row (frame would feel static)")

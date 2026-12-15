@@ -1,346 +1,416 @@
 {
-  "slug": "f1-engine-1000hp",
-  "title": "How Does a 1.6L F1 Engine Make 1,000 Horsepower?",
-  "topic": "HYBRID ENGINE",
+  "slug": "f1-steering-wheel-buttons",
+  "title": "What Do All the Buttons on an F1 Steering Wheel Do?",
+  "topic": "STEERING WHEEL",
   "fps": 60,
   "width": 1080,
   "height": 1920,
-  "durationInFrames": 3018,
+  "durationInFrames": 2777,
   "theme": "light",
   "audioFile": "audio/final_mix.mp3",
   "beats": [
     {
       "id": 1,
       "startFrame": 0,
-      "endFrame": 236,
+      "endFrame": 214,
       "calloutFrame": 33,
-      "cameraPreset": "rear_3q",
+      "cameraPreset": "wheel_orbit",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "1.6L V6 TURBO",
-      "calloutTarget": "airbox",
+      "calloutLabel": null,
       "captionWords": [
-        "JUST",
-        "*1.6 LITRES*"
+        "OVER",
+        "*20*",
+        "CONTROLS"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 0.9,
-      "voLine": "See this engine cover? Under it: just 1.6 litres."
+      "theme": "carbon",
+      "voLine": "See this wheel? Over twenty buttons, dials and paddles.",
+      "heroWheel": true,
+      "heroWheelFrom": true,
+      "wheelPress": [
+        "btn_radio",
+        "btn_pit",
+        "btn_drink",
+        "btn_overtake",
+        "rotary_left",
+        "rotary_right",
+        "paddle_shift"
+      ],
+      "wheelPressSec": [
+        1.76,
+        1.88,
+        2.0,
+        2.12,
+        2.29,
+        2.42,
+        2.95
+      ],
+      "wheelDisplay": "gear"
     },
     {
       "id": 2,
-      "startFrame": 236,
-      "endFrame": 440,
-      "calloutFrame": 257,
-      "cameraPreset": "hero_3q",
+      "startFrame": 214,
+      "endFrame": 394,
+      "calloutFrame": 235,
+      "cameraPreset": "pov_cockpit",
       "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": false,
+      "tireCompound": "soft",
+      "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "TURBO V6",
-      "calloutTarget": "engine_cover_fin",
+      "calloutLabel": null,
       "captionWords": [
-        "*FAMILY-CAR*",
-        "SIZED"
+        "AT",
+        "*300*",
+        "KM/H"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.0,
-      "voLine": "A turbo V6, about the size of a family car's."
+      "theme": "carbon",
+      "speed": 1.6,
+      "voLine": "Drivers use them at 300 kilometres an hour.",
+      "heroWheel": false,
+      "wheelPress": [
+        "paddle_shift"
+      ],
+      "wheelPressSec": [
+        1.33
+      ]
     },
     {
       "id": 3,
-      "startFrame": 440,
-      "endFrame": 617,
-      "calloutFrame": 461,
-      "cameraPreset": "low_front",
+      "startFrame": 394,
+      "endFrame": 574,
+      "calloutFrame": 415,
+      "cameraPreset": "wheel_top",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "calloutTarget": null,
+      "calloutLabel": "SHIFT LIGHTS",
+      "calloutTarget": "wheel_shift_lights",
       "captionWords": [
-        "AROUND",
-        "*1000 HP*"
+        "*SHIFT*",
+        "LIGHTS"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.0,
-      "infoCard": {
-        "type": "stat",
-        "value": "1000",
-        "label": "horsepower, V6 + electric combined"
-      },
-      "voLine": "Yet the power unit makes around 1,000 horsepower."
+      "theme": "carbon",
+      "voLine": "Up top, shift lights flash when to change gear.",
+      "heroWheel": true,
+      "wheelPress": [
+        "shift_lights"
+      ],
+      "wheelPressSec": [
+        1.47
+      ]
     },
     {
       "id": 4,
-      "startFrame": 617,
-      "endFrame": 852,
-      "calloutFrame": 638,
-      "cameraPreset": "side_aero",
+      "startFrame": 574,
+      "endFrame": 752,
+      "calloutFrame": 595,
+      "cameraPreset": "wheel_back",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "HYBRID POWER UNIT",
-      "calloutTarget": "engine_cover_fin",
+      "calloutLabel": "SHIFT PADDLES",
+      "calloutTarget": "paddle_shift",
       "captionWords": [
-        "NEARLY",
-        "HALF",
-        "*ELECTRIC*"
+        "*MILLISECOND*",
+        "SHIFTS"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 1.1,
-      "voLine": "The secret? Since 2026, it's nearly half electric."
+      "voLine": "Behind it, paddles shift gears in milliseconds.",
+      "heroWheel": true,
+      "wheelPress": [
+        "paddle_shift",
+        "paddle_shift",
+        "paddle_shift"
+      ],
+      "wheelPressSec": [
+        0.84,
+        1.27,
+        2.14
+      ]
     },
     {
       "id": 5,
-      "startFrame": 852,
-      "endFrame": 1032,
-      "calloutFrame": 873,
-      "cameraPreset": "top_down",
+      "startFrame": 752,
+      "endFrame": 932,
+      "calloutFrame": 773,
+      "cameraPreset": "wheel_under",
       "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": true,
+      "tireCompound": "soft",
+      "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "COMBUSTION ~50%",
-      "calloutTarget": "airbox",
+      "calloutLabel": "CLUTCH PADDLES",
+      "calloutTarget": "paddle_clutch",
       "captionWords": [
-        "*FUEL*",
-        "=",
-        "HALF"
+        "*CLUTCH*",
+        "FOR",
+        "STARTS"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.2,
-      "voLine": "The V6 burns fuel for roughly half the power."
+      "voLine": "The lower paddles are the clutch, for race starts.",
+      "heroWheel": true,
+      "wheelPress": [
+        "paddle_clutch",
+        "paddle_clutch"
+      ],
+      "wheelPressSec": [
+        1.39,
+        2.45
+      ]
     },
     {
       "id": 6,
-      "startFrame": 1032,
-      "endFrame": 1277,
-      "calloutFrame": 1053,
-      "cameraPreset": "rear_3q",
+      "startFrame": 932,
+      "endFrame": 1134,
+      "calloutFrame": 953,
+      "cameraPreset": "wheel_macro",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "MGU-K",
-      "calloutTarget": "sidepod",
+      "calloutLabel": "LIVE DISPLAY",
+      "calloutTarget": "wheel_display",
       "captionWords": [
-        "*MGU-K*",
-        "ADDS",
-        "THE REST"
+        "GEAR",
+        "LAP",
+        "*WARNINGS*"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 1.1,
-      "voLine": "An electric motor, the MGU-K, adds the rest."
+      "theme": "carbon",
+      "voLine": "The screen shows gear, lap time and warnings.",
+      "heroWheel": true,
+      "wheelPress": [
+        "cue_warning"
+      ],
+      "wheelPressSec": [
+        2.54
+      ],
+      "wheelDisplay": "dash",
+      "calloutDy": 340
     },
     {
       "id": 7,
-      "startFrame": 1277,
-      "endFrame": 1525,
-      "calloutFrame": 1298,
-      "cameraPreset": "hero_3q",
+      "startFrame": 1134,
+      "endFrame": 1289,
+      "calloutFrame": 1155,
+      "cameraPreset": "wheel_3q_right",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "calloutTarget": null,
+      "calloutLabel": "PIT LIMITER",
+      "calloutTarget": "btn_pit",
       "captionWords": [
-        "*350 KW*",
-        "ELECTRIC"
+        "*PIT*",
+        "LIMITER"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 1.2,
-      "infoCard": {
-        "type": "stat",
-        "value": "350",
-        "label": "kW electric, up from 120 kW"
-      },
-      "voLine": "Up to 350 kilowatts, nearly triple the old limit."
+      "highlightColor": "#FFC21A",
+      "voLine": "One button caps speed at the pit lane limit.",
+      "heroWheel": true,
+      "wheelPress": [
+        "btn_pit"
+      ],
+      "wheelPressSec": [
+        1.6
+      ]
     },
     {
       "id": 8,
-      "startFrame": 1525,
-      "endFrame": 1682,
-      "calloutFrame": 1546,
-      "cameraPreset": "wheel_tire_closeup",
+      "startFrame": 1289,
+      "endFrame": 1450,
+      "calloutFrame": 1310,
+      "cameraPreset": "wheel_3q_left",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
-      "glowBrakes": true,
-      "calloutLabel": "BRAKING",
-      "calloutTarget": "brake_fl",
+      "glowBrakes": false,
+      "calloutLabel": "TEAM RADIO",
+      "calloutTarget": "btn_radio",
       "captionWords": [
-        "FROM",
-        "*BRAKING*"
+        "*RADIO*",
+        "&",
+        "*DRINK*"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#FF6A00",
-      "theme": "carbon",
-      "speed": 0.8,
-      "voLine": "Where does that electricity come from? Braking."
+      "voLine": "One talks to the team. One pumps a drink.",
+      "heroWheel": true,
+      "wheelPress": [
+        "btn_radio",
+        "btn_drink"
+      ],
+      "wheelPressSec": [
+        0.4,
+        1.74
+      ]
     },
     {
       "id": 9,
-      "startFrame": 1682,
-      "endFrame": 1862,
-      "calloutFrame": 1703,
-      "cameraPreset": "rear_3q",
+      "startFrame": 1450,
+      "endFrame": 1640,
+      "calloutFrame": 1471,
+      "cameraPreset": "wheel_dutch",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
-      "glowBrakes": true,
-      "calloutLabel": "ENERGY HARVEST",
-      "calloutTarget": "tire_rl",
+      "glowBrakes": false,
+      "calloutLabel": "ROTARY DIALS",
+      "calloutTarget": "rotary_left",
       "captionWords": [
         "BRAKE",
-        "=",
-        "*CHARGE*"
+        "*BALANCE*"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#FF6A00",
-      "theme": "carbon",
-      "speed": 0.9,
-      "voLine": "Every time the driver brakes, it harvests energy."
+      "voLine": "Rotary dials tune brake balance and the differential.",
+      "heroWheel": true,
+      "wheelPress": [
+        "rotary_left",
+        "rotary_left",
+        "rotary_right",
+        "rotary_right"
+      ],
+      "wheelPressSec": [
+        1.22,
+        1.48,
+        2.4,
+        2.62
+      ]
     },
     {
       "id": 10,
-      "startFrame": 1862,
-      "endFrame": 2015,
-      "calloutFrame": 1883,
-      "cameraPreset": "side_aero",
-      "drsOpen": true,
-      "tireCompound": "medium",
-      "showAirflow": true,
-      "glowBrakes": false,
-      "calloutLabel": "ENERGY STORE",
-      "calloutTarget": "floor",
+      "startFrame": 1640,
+      "endFrame": 1829,
+      "calloutFrame": 1661,
+      "cameraPreset": "orbit_high",
+      "drsOpen": false,
+      "tireCompound": "soft",
+      "showAirflow": false,
+      "glowBrakes": true,
+      "calloutLabel": null,
       "captionWords": [
-        "*BATTERY*",
-        "CHARGED"
+        "SEVERAL",
+        "TIMES",
+        "A",
+        "*LAP*"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#00B8D9",
-      "speed": 1.5,
-      "frontFlapOpen": true,
-      "voLine": "That charges the battery for the next straight."
+      "speed": 1.4,
+      "voLine": "Top drivers tweak them several times a lap.",
+      "heroWheel": false
     },
     {
       "id": 11,
-      "startFrame": 2015,
-      "endFrame": 2294,
-      "calloutFrame": 2036,
-      "cameraPreset": "top_down",
+      "startFrame": 1829,
+      "endFrame": 1936,
+      "calloutFrame": 1850,
+      "cameraPreset": "pov_cockpit",
       "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": false,
+      "tireCompound": "soft",
+      "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "MGU-H SCRAPPED",
-      "calloutTarget": "airbox",
+      "calloutLabel": null,
       "captionWords": [
-        "MGU-H",
-        "*GONE*"
+        "CHASING",
+        "IN",
+        "*2026?*"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.1,
-      "voLine": "The old MGU-H, recycling turbo heat, is gone."
+      "theme": "carbon",
+      "speed": 1.6,
+      "voLine": "Chasing in 2026?",
+      "heroWheel": false
     },
     {
       "id": 12,
-      "startFrame": 2294,
-      "endFrame": 2438,
-      "calloutFrame": 2315,
-      "cameraPreset": "cockpit_halo",
+      "startFrame": 1936,
+      "endFrame": 2126,
+      "calloutFrame": 1957,
+      "cameraPreset": "wheel_face",
       "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": false,
+      "tireCompound": "soft",
+      "showAirflow": true,
       "glowBrakes": false,
-      "calloutLabel": "100% SUSTAINABLE",
-      "calloutTarget": "cockpit",
+      "calloutLabel": "OVERTAKE MODE",
+      "calloutTarget": "btn_overtake",
       "captionWords": [
-        "*SUSTAINABLE*",
-        "FUEL"
+        "*OVERTAKE*",
+        "BOOST"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#43B02A",
-      "speed": 1.0,
-      "voLine": "And the fuel is now fully sustainable."
+      "highlightColor": "#C04BFF",
+      "theme": "carbon",
+      "speed": 1.6,
+      "voLine": "An overtake button adds extra electric power.",
+      "heroWheel": true,
+      "wheelPress": [
+        "btn_overtake"
+      ],
+      "wheelPressSec": [
+        0.9
+      ]
     },
     {
       "id": 13,
-      "startFrame": 2438,
-      "endFrame": 2605,
-      "calloutFrame": 2459,
-      "cameraPreset": "low_front",
+      "startFrame": 2126,
+      "endFrame": 2297,
+      "calloutFrame": 2147,
+      "cameraPreset": "wheel_side",
       "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": true,
+      "tireCompound": "soft",
+      "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "calloutTarget": null,
+      "calloutLabel": "MOULDED GRIP",
+      "calloutTarget": "wheel_grip",
       "captionWords": [
-        "ENERGY",
-        "*BATTLE*"
+        "*CUSTOM*",
+        "GRIPS"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.6,
-      "voLine": "So every lap becomes an energy battle."
+      "voLine": "Each grip is moulded to the driver's hands.",
+      "heroWheel": true
     },
     {
       "id": 14,
-      "startFrame": 2605,
-      "endFrame": 2769,
-      "calloutFrame": 2626,
-      "cameraPreset": "side_aero",
+      "startFrame": 2297,
+      "endFrame": 2511,
+      "calloutFrame": 2318,
+      "cameraPreset": "wheel_hub",
       "drsOpen": false,
-      "tireCompound": "medium",
+      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "BATTERY EMPTY",
-      "calloutTarget": "floor",
+      "calloutLabel": null,
       "captionWords": [
-        "BATTERY",
-        "*FLAT?*"
+        "*5 SECONDS*",
+        "TO EXIT"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
       "theme": "carbon",
-      "speed": 0.7,
-      "voLine": "Run the battery flat, and you're a sitting duck."
+      "infoCard": {
+        "type": "stat",
+        "value": "5s",
+        "label": "to jump out of the car"
+      },
+      "voLine": "Quick release: drivers must get out in five seconds.",
+      "heroWheel": true,
+      "wheelPress": [
+        "quick_release"
+      ],
+      "wheelPressSec": [
+        0.45
+      ]
     },
     {
       "id": 15,
-      "startFrame": 2769,
-      "endFrame": 3018,
-      "calloutFrame": 2790,
-      "cameraPreset": "hero_3q",
+      "startFrame": 2511,
+      "endFrame": 2777,
+      "calloutFrame": 2532,
+      "cameraPreset": "hero_left_low",
       "drsOpen": false,
-      "tireCompound": "medium",
-      "showAirflow": true,
+      "tireCompound": "soft",
+      "showAirflow": false,
       "glowBrakes": false,
       "calloutLabel": null,
-      "calloutTarget": null,
       "captionWords": [
         "FOLLOW",
         "*PARC FERMÉ*"
       ],
-      "captionPosition": "top",
-      "highlightColor": "#E10600",
-      "speed": 1.1,
-      "voLine": "Now you know what's under there. Follow Parc Fermé!"
+      "theme": "carbon",
+      "speed": 1.2,
+      "voLine": "Now you know what those buttons do. Follow Parc Fermé!",
+      "heroWheel": false
     }
   ]
 }

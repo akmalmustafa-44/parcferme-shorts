@@ -19,6 +19,7 @@ export interface CamParams {
   driftEl: number; // degrees per second
   dolly: number; // fractional distance change over the beat (-0.1 = 10% push-in)
   panX?: number; // metres the target tracks along the car over the beat (tracking shot)
+  roll?: number; // degrees of Dutch tilt (camera rotation about its view axis)
 }
 
 export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
@@ -31,6 +32,24 @@ export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
   rear_3q: { az: 142, el: 14, dist: 11.8, target: [-0.35, 0.42, 0], fov: 38, driftAz: -3, driftEl: 0.3, dolly: -0.06 },
   cockpit_halo: { az: 48, el: 34, dist: 7.4, target: [0.2, 0.65, 0], fov: 38, driftAz: 4, driftEl: 0.3, dolly: -0.08 },
   low_front: { az: 12, el: 4, dist: 9.5, target: [0.4, 0.42, 0], fov: 38, driftAz: 3, driftEl: 0.4, dolly: -0.08 },
+  // Episode 4+: driver POV, cockpit overhead, fast high orbit, low front-left hero.
+  // Driver's eye at ~[0, 1.0, 0]; the target sits 1 m ahead so drift/float rotate the view rather than slide it.
+  pov_cockpit: { az: 180, el: 10.25, dist: 1.0, target: [0.984, 0.822, 0], fov: 60, driftAz: 0, driftEl: 0, dolly: -0.03 },
+  cockpit_top: { az: 150, el: 50, dist: 2.7, target: [0.42, 0.86, 0], fov: 40, driftAz: 6, driftEl: 0.5, dolly: -0.08 },
+  orbit_high: { az: 115, el: 30, dist: 14, target: [0.25, 0.4, 0], fov: 38, driftAz: 16, driftEl: -1, dolly: -0.06 },
+  hero_left_low: { az: -38, el: 5, dist: 12, target: [-0.3, 0.5, 0], fov: 38, driftAz: -3.5, driftEl: 0.4, dolly: -0.08 },
+  // Steering wheel as a floating 3x hero prop (lib/wheelSpec.ts WHEEL_HERO at [4.6, 1.25, 0], facing +X).
+  wheel_face: { az: 0, el: 5, dist: 2.55, target: [4.6, 1.24, 0], fov: 36, driftAz: 3, driftEl: 0.5, dolly: -0.1 },
+  wheel_orbit: { az: -40, el: 12, dist: 2.35, target: [4.6, 1.24, 0], fov: 38, driftAz: 20, driftEl: 0.6, dolly: -0.06 },
+  wheel_top: { az: 12, el: 40, dist: 1.9, target: [4.62, 1.36, 0], fov: 38, driftAz: -6, driftEl: -2.2, dolly: -0.08 },
+  wheel_back: { az: 160, el: 15, dist: 2.65, target: [4.5, 1.24, 0], fov: 38, driftAz: 7, driftEl: 0.6, dolly: -0.08 },
+  wheel_under: { az: 212, el: -20, dist: 2.05, target: [4.52, 1.14, -0.05], fov: 40, driftAz: -6, driftEl: 1.4, dolly: -0.07 },
+  wheel_macro: { az: 7, el: 4, dist: 1.15, target: [4.66, 1.31, 0], fov: 34, driftAz: -3.5, driftEl: 0.3, dolly: -0.12 },
+  wheel_3q_left: { az: 40, el: 10, dist: 1.95, target: [4.6, 1.3, 0.14], fov: 36, driftAz: -5, driftEl: 0.4, dolly: -0.09 },
+  wheel_3q_right: { az: -42, el: -6, dist: 1.95, target: [4.6, 1.3, -0.14], fov: 36, driftAz: 5, driftEl: 0.8, dolly: -0.09 },
+  wheel_dutch: { az: 16, el: 8, dist: 1.75, target: [4.6, 1.2, 0], fov: 36, driftAz: -4, driftEl: 0.4, dolly: -0.1, roll: 14 },
+  wheel_side: { az: -62, el: 14, dist: 1.75, target: [4.56, 1.2, -0.3], fov: 36, driftAz: 7, driftEl: 0.3, dolly: -0.08 },
+  wheel_hub: { az: 238, el: 12, dist: 2.15, target: [4.38, 1.22, 0], fov: 36, driftAz: -6, driftEl: 0.4, dolly: -0.1 },
 };
 
 export interface CameraState {
@@ -39,6 +58,8 @@ export interface CameraState {
   fov: number;
   /** Vertical content shift in px (+ = car lower in frame), applied as a view offset. */
   shiftY: number;
+  /** Dutch tilt in degrees. */
+  roll: number;
 }
 
 const paramsAt = (beat: Beat, local: number, length: number, fps: number): CamParams => {
@@ -84,6 +105,7 @@ export const getCameraState = (episode: Episode, frame: number, fps: number): Ca
       el: lerp(from.el, cur.el, k),
       dist: Math.exp(lerp(Math.log(from.dist), Math.log(cur.dist), k)),
       fov: lerp(from.fov, cur.fov, k),
+      roll: lerp(from.roll ?? 0, cur.roll ?? 0, k),
       target: [0, 1, 2].map((i) => lerp(from.target[i], cur.target[i], k)) as [number, number, number],
     };
     shiftY = lerp(shiftFor(ctx.prev), shiftY, k);
@@ -99,5 +121,5 @@ export const getCameraState = (episode: Episode, frame: number, fps: number): Ca
     Math.max(0.06, ty + p.dist * Math.sin(el)),
     tz + p.dist * Math.cos(el) * Math.sin(az),
   ];
-  return { position, target: p.target, fov: p.fov, shiftY };
+  return { position, target: p.target, fov: p.fov, shiftY, roll: p.roll ?? 0 };
 };
