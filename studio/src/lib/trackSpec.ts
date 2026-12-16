@@ -43,6 +43,24 @@ export const PACK = {
   tailX: -2.62,
 };
 
+/** Safety car (episode 8+, three/SafetyCar3D.tsx): an original GT coupe that leads the pack. */
+export const SC = {
+  amber: "#FFB000",
+  flashHz: 3,
+  /** Body extents along X from its origin (front bumper, rear bumper). */
+  noseX: 2.36,
+  tailX: -2.34,
+  /** Light-bar centre relative to the car origin. */
+  bar: [-0.2, 1.42, 0] as [number, number, number],
+  /** Off the racing line (peels into the pit lane at the restart). */
+  pitLaneZ: -2.9,
+  /** Seconds a light switch takes (fade). */
+  lightsSec: 0.25,
+};
+
+/** Default safety-car x: one gap ahead of the last rival (or of our car). */
+export const scDefaultX = (packCars: number, gap: number) => gap * (packCars + 1) - 0.3;
+
 /** Centre of the LED face in world space. */
 export const panelCenter = (): [number, number, number] => [PANEL.pos[0], PANEL.y, PANEL.pos[2]];
 
@@ -57,6 +75,8 @@ export interface PropAnchorState {
   ghostX: number;
   ghostZ: number;
   packGap: number;
+  scX?: number;
+  scZ?: number;
 }
 
 /** World anchor for a scene-prop callout target, or null if the target is not a prop. */
@@ -76,9 +96,15 @@ export const getPropAnchor = (target: string, s: PropAnchorState): [number, numb
       const [x0, x1] = gapSegments(1, s.packGap)[0];
       return [(x0 + x1) / 2, 0.03, 0];
     }
+    case "safety_car":
+      // Roof edge just behind the light bar.
+      return [(s.scX ?? 0) - 0.7, 1.28, s.scZ ?? 0];
+    case "sc_lights":
+      return [(s.scX ?? 0) + SC.bar[0], SC.bar[1] + 0.12, (s.scZ ?? 0) + SC.bar[2]];
     default:
       return null;
   }
 };
 
-export const isPropTarget = (target: string) => target === "light_panel" || target === "ghost_car" || target === "pack_gap";
+const PROP_TARGETS = new Set(["light_panel", "ghost_car", "pack_gap", "safety_car", "sc_lights"]);
+export const isPropTarget = (target: string) => PROP_TARGETS.has(target);

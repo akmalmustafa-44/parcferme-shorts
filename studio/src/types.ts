@@ -71,7 +71,22 @@ export type CameraPreset =
   | "release_chase"
   | "compound_rear"
   | "undercut_side"
-  | "finale_pit";
+  | "finale_pit"
+  // Episode 8+: safety-car / race-breakdown angles (safety car, the bunched train, timing tower).
+  | "sc_hook"
+  | "sc_beauty"
+  | "card_left_low"
+  | "pitlane_high_side"
+  | "slow_side_tele"
+  | "train_overhead"
+  | "card_rear_low"
+  | "stop_left_high"
+  | "rejoin_high"
+  | "lane_drop_top"
+  | "sc_nose_on"
+  | "lightbar_macro"
+  | "restart_chase"
+  | "finale_train";
 
 export type TireCompound = "soft" | "medium" | "hard" | "intermediate" | "wet";
 
@@ -112,6 +127,8 @@ export type CalloutTarget =
   | "light_panel"
   | "ghost_car"
   | "pack_gap"
+  | "safety_car"
+  | "sc_lights"
   // Ground-effect underbody (lib/floorSpec.ts; follow the ride height).
   | "venturi"
   | "throat"
@@ -131,6 +148,15 @@ export type CalloutTarget =
   | "rival_car";
 
 export type CaptionPosition = "top" | "bottom";
+
+/** One row of the timing-tower overlay (episode 8+): a 3-letter code, team colour, tyre, note. */
+export interface TowerRow {
+  code: string;
+  color: string;
+  tyre?: TireCompound;
+  /** Small right-hand text: gap, "PIT", "▼2" (a drop shows in red, "▲" in green). */
+  note?: string;
+}
 
 export type InfoCard =
   | { type: "compound_compare"; highlight?: TireCompound }
@@ -309,6 +335,34 @@ export interface Beat {
   rivalZ?: number;
   rivalMoveDelaySec?: number;
   rivalCompound?: TireCompound;
+  /** Livery of the rival car (default the yellow pack livery). */
+  rivalLivery?: string;
+  /** Stopwatch speed: the pitTimer shows elapsed seconds x this (e.g. 20 s of pit loss in 2.25 s). */
+  pitTimerScale?: number;
+  /** Rivals at the start of the beat (default: the previous beat's packCars), e.g. 2 = already there. */
+  packCarsFrom?: number;
+  /** Gap at the start of the beat (default: the previous beat's); the pack closes up / spreads on screen. */
+  packGapFrom?: number;
+  packGapDelaySec?: number;
+  /** Safety car (episode 8+): leads the pack with its roof light bar flashing; slides in from ahead / leaves. */
+  safetyCar?: boolean;
+  safetyCarFrom?: boolean;
+  scDelaySec?: number;
+  /** Safety-car x ahead of our car (default: one gap ahead of the last rival), lane z (default 0). */
+  scX?: number;
+  scXFrom?: number;
+  scZ?: number;
+  scZFrom?: number;
+  /** Seconds after the cut before scX / scZ move (default 0.3), e.g. peeling off into the pit lane. */
+  scMoveDelaySec?: number;
+  /** Roof light bar on (default true); switch off on screen with scLightsFrom + scLightsDelaySec. */
+  scLights?: boolean;
+  scLightsFrom?: boolean;
+  scLightsDelaySec?: number;
+  /** Timing tower overlay rows (P1 first); rows re-order on screen from towerFrom at towerSwapSec. */
+  tower?: TowerRow[] | null;
+  towerFrom?: TowerRow[] | null;
+  towerSwapSec?: number;
   voLine?: string;
 }
 

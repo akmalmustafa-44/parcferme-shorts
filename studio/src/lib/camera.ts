@@ -101,6 +101,21 @@ export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
   compound_rear: { az: 120, el: 12, dist: 3.4, target: [-1.8, 0.38, 0.85], fov: 42, driftAz: 5, driftEl: 0.3, dolly: -0.08 },
   undercut_side: { az: 180, el: 48, dist: 13.5, target: [0.4, 0.3, -1.35], fov: 40, driftAz: 3, driftEl: -0.4, dolly: -0.06 },
   finale_pit: { az: -140, el: 30, dist: 14, target: [0.3, 0.5, 0], fov: 40, driftAz: -8, driftEl: -0.6, dolly: -0.08 },
+  // Episode 8: safety car / race breakdown (first-pass values, still to be checked with stills).
+  sc_hook: { az: 160, el: 6, dist: 11, target: [6, 0.7, 0], fov: 34, driftAz: 3, driftEl: 0.3, dolly: -0.06 },
+  sc_beauty: { az: 35, el: 8, dist: 7, target: [8, 0.6, 0], fov: 40, driftAz: 6, driftEl: 0.3, dolly: -0.08 },
+  card_left_low: { az: -18, el: 5, dist: 10, target: [0.2, 0.5, 0], fov: 40, driftAz: -4, driftEl: 0.3, dolly: -0.05 },
+  pitlane_high_side: { az: 75, el: 38, dist: 11, target: [0.2, 0.3, 0], fov: 40, driftAz: 5, driftEl: -0.4, dolly: -0.06 },
+  slow_side_tele: { az: 100, el: 7, dist: 26, target: [5, 0.6, 0], fov: 30, driftAz: 3, driftEl: 0.2, dolly: -0.04 },
+  train_overhead: { az: 180, el: 70, dist: 22, target: [8, 0, 0], fov: 40, driftAz: 4, driftEl: -0.5, dolly: -0.05 },
+  card_rear_low: { az: 200, el: 6, dist: 11, target: [0.5, 0.6, 0], fov: 40, driftAz: 4, driftEl: 0.3, dolly: -0.05 },
+  stop_left_high: { az: -55, el: 42, dist: 12.5, target: [0.3, 0.3, 0], fov: 40, driftAz: -5, driftEl: -0.4, dolly: -0.06 },
+  rejoin_high: { az: 115, el: 35, dist: 13, target: [-2.4, 0.3, 1.2], fov: 40, driftAz: 5, driftEl: -0.4, dolly: -0.06 },
+  lane_drop_top: { az: 205, el: 50, dist: 14, target: [0.5, 0.3, -1.3], fov: 40, driftAz: 4, driftEl: -0.4, dolly: -0.05 },
+  sc_nose_on: { az: 0, el: 3, dist: 8, target: [16.5, 0.7, 0], fov: 30, driftAz: 3, driftEl: 0.2, dolly: -0.05 },
+  lightbar_macro: { az: 150, el: 18, dist: 2.4, target: [20.5, 1.42, 0], fov: 40, driftAz: 6, driftEl: 0.4, dolly: -0.06 },
+  restart_chase: { az: 188, el: 9, dist: 13, target: [8, 0.7, 0], fov: 36, driftAz: 3, driftEl: 0.3, dolly: -0.05 },
+  finale_train: { az: 130, el: 28, dist: 22, target: [6, 0.4, 0], fov: 40, driftAz: 14, driftEl: -0.5, dolly: -0.08 },
 };
 
 export interface CameraState {

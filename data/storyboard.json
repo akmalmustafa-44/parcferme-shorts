@@ -1,402 +1,547 @@
 {
-  "slug": "f1-pit-stop",
-  "title": "How Do F1 Crews Change 4 Tyres in 2 Seconds?",
-  "topic": "PIT STOPS",
-  "theme": "light",
+  "slug": "f1-safety-car-pit-stop",
+  "title": "Why Do F1 Teams Pit Under the Safety Car?",
+  "topic": "RACE BREAKDOWN",
+  "theme": "carbon",
   "fps": 60,
   "width": 1080,
   "height": 1920,
   "beats": [
     {
       "drsOpen": false,
-      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "durationSec": 3.3,
-      "voLine": "Four new tyres in under two seconds. Watch.",
-      "cameraPreset": "pit_hook",
+      "voLine": "See those flashing lights? They can hand someone the win.",
+      "cameraPreset": "sc_hook",
       "theme": "carbon",
+      "tireCompound": "medium",
+      "speed": 0.6,
+      "safetyCar": true,
+      "safetyCarFrom": true,
+      "scX": 7.6,
+      "lightPanel": "sc",
+      "lightPanelFrom": "sc",
+      "calloutLabel": null,
       "captionWords": [
-        "UNDER",
-        "*2 SECONDS*"
+        "SEE THOSE",
+        "*LIGHTS?*"
       ],
-      "speed": 2.0,
-      "pitBox": "leave",
-      "crewIn": true,
-      "crewInFrom": true,
-      "jacks": true,
-      "jacksFrom": false,
-      "jacksDelaySec": 0.25,
-      "jacksDownSec": 1.62,
-      "tyres": "new",
-      "tyresFrom": "old",
-      "tyresDelaySec": 0.4,
-      "newCompound": "medium",
-      "pitLight": "green",
-      "pitLightFrom": "red",
-      "pitLightDelaySec": 2.15,
-      "pitTimer": [
-        0.25,
-        2.15
-      ],
+      "highlightColor": "#FFC21A",
       "id": 1,
-      "speedFrom": 0,
-      "speedDelaySec": 2.5,
-      "speedEaseSec": 0.9
+      "durationSec": 3.0
     },
     {
       "drsOpen": false,
-      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "PIT LIMITER",
-      "durationSec": 3.0,
-      "voLine": "Entering the pits, the driver hits the speed limiter.",
-      "cameraPreset": "limiter_cam",
+      "voLine": "That's the Safety Car, and it rewrites race strategy.",
+      "cameraPreset": "sc_beauty",
       "theme": "carbon",
-      "captionWords": [
-        "SPEED",
-        "*LIMITER*"
-      ],
+      "tireCompound": "medium",
       "speed": 0.6,
-      "speedFrom": 1.35,
-      "speedDelaySec": 2.7,
-      "pitLane": true,
-      "wheelPress": [
-        "btn_pit"
+      "safetyCar": true,
+      "scX": 7.6,
+      "lightPanel": "sc",
+      "calloutLabel": "SAFETY CAR",
+      "calloutTarget": "safety_car",
+      "captionWords": [
+        "SAFETY",
+        "*CAR*"
       ],
-      "wheelPressSec": [
-        2.62
-      ],
-      "wheelDisplay": "pit",
-      "calloutTarget": "btn_pit",
       "id": 2,
-      "tireSwapDelaySec": 0
+      "durationSec": 3.0
     },
     {
       "drsOpen": false,
-      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "durationSec": 3.0,
-      "voLine": "Pit lane speed: usually 80 kilometres an hour.",
-      "cameraPreset": "pitlane_low",
+      "voLine": "A normal pit stop costs about 20 seconds.",
+      "cameraPreset": "card_left_low",
       "theme": "light",
-      "captionWords": [
-        "*80*",
-        "KM/H"
-      ],
-      "speed": 0.6,
-      "pitLane": true,
-      "wheelDisplay": "pit",
+      "tireCompound": "medium",
+      "speed": 1.4,
+      "speedFrom": 0.6,
+      "speedDelaySec": 0.1,
+      "safetyCar": false,
+      "scDelaySec": 0.05,
+      "calloutLabel": null,
       "infoCard": {
         "type": "stat",
-        "value": "80",
-        "label": "km/h pit lane speed limit"
+        "value": "20s",
+        "label": "lost in a normal pit stop"
       },
-      "id": 3
+      "captionWords": [
+        "ABOUT",
+        "*20 SECONDS*"
+      ],
+      "id": 3,
+      "durationSec": 3.0
     },
     {
       "drsOpen": false,
-      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": null,
-      "durationSec": 3.0,
-      "voLine": "The car stops on its marks. About 20 mechanics pounce.",
-      "cameraPreset": "box_top",
+      "voLine": "Most of that is lost in the slow pit lane.",
+      "cameraPreset": "pitlane_high_side",
       "theme": "light",
-      "captionWords": [
-        "20",
-        "*MECHANICS*"
+      "tireCompound": "medium",
+      "speed": 0.45,
+      "speedFrom": 1.4,
+      "speedDelaySec": 0.0,
+      "speedEaseSec": 0.7,
+      "pitLane": true,
+      "pitTimer": [
+        0.35,
+        3.05
       ],
+      "pitTimerScale": 7.4,
+      "calloutLabel": null,
+      "captionWords": [
+        "SLOW",
+        "*PIT LANE*"
+      ],
+      "id": 4,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "Under a Safety Car, the whole field slows down.",
+      "cameraPreset": "slow_side_tele",
+      "theme": "carbon",
+      "tireCompound": "medium",
+      "speed": 0.6,
+      "speedFrom": 1.4,
+      "speedDelaySec": 1.6,
+      "speedEaseSec": 0.9,
+      "safetyCar": true,
+      "safetyCarFrom": false,
+      "scDelaySec": 0.25,
+      "lightPanel": "sc",
+      "calloutLabel": "SC BOARD",
+      "calloutTarget": "light_panel",
+      "captionWords": [
+        "FIELD",
+        "*SLOWS*"
+      ],
+      "highlightColor": "#FFC21A",
+      "id": 5,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "The pack bunches up behind it, nose to tail.",
+      "cameraPreset": "train_overhead",
+      "theme": "carbon",
+      "tireCompound": "medium",
+      "speed": 0.6,
+      "safetyCar": true,
+      "lightPanel": "sc",
+      "packCars": 2,
+      "packGapFrom": 13.0,
+      "packGap": 7.0,
+      "packGapDelaySec": 0.4,
+      "showGaps": true,
+      "calloutLabel": "BUNCHED UP",
+      "calloutTarget": "pack_gap",
+      "captionWords": [
+        "NOSE TO",
+        "*TAIL*"
+      ],
+      "id": 6,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "Pit now, and you lose roughly half the time.",
+      "cameraPreset": "card_rear_low",
+      "theme": "light",
+      "tireCompound": "medium",
+      "speed": 0.6,
+      "safetyCar": true,
+      "packCars": 2,
+      "packGap": 7.0,
+      "showGaps": false,
+      "calloutLabel": null,
+      "infoCard": {
+        "type": "bar_compare",
+        "title": "PIT STOP TIME LOST",
+        "bars": [
+          {
+            "label": "GREEN FLAG",
+            "value": 1.0,
+            "color": "#E10600"
+          },
+          {
+            "label": "SAFETY CAR",
+            "value": 0.5,
+            "color": "#FFC21A"
+          }
+        ]
+      },
+      "captionWords": [
+        "HALF THE",
+        "*TIME*"
+      ],
+      "highlightColor": "#FFC21A",
+      "id": 7,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "That's why teams call it a cheap pit stop.",
+      "cameraPreset": "stop_left_high",
+      "theme": "light",
+      "tireCompound": "medium",
       "speed": 0,
-      "speedFrom": 3.5,
-      "speedDelaySec": 0.1,
-      "pitBox": "arrive",
+      "speedFrom": 0,
+      "safetyCar": false,
+      "safetyCarFrom": false,
+      "packCars": 0,
+      "packCarsFrom": 0,
+      "pitBox": "parked",
       "crewIn": true,
       "crewInFrom": false,
-      "crewDelaySec": 3.4,
-      "tyres": "old",
-      "newCompound": "medium",
-      "pitLight": "red",
-      "pitLightFrom": "red",
-      "id": 4,
-      "speedEaseSec": 1.25
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "FRONT JACK",
-      "durationSec": 3.0,
-      "voLine": "Two jacks lift it, front and rear.",
-      "cameraPreset": "jack_side",
-      "theme": "light",
-      "captionWords": [
-        "TWO",
-        "*JACKS*"
-      ],
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
+      "crewDelaySec": 0.05,
       "jacks": true,
       "jacksFrom": false,
-      "jacksDelaySec": 1.25,
-      "jackRearDelaySec": 1.82,
-      "tyres": "old",
-      "newCompound": "medium",
-      "pitLight": "red",
-      "calloutTarget": "front_jack",
-      "id": 5
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": null,
-      "durationSec": 3.0,
-      "voLine": "Each wheel gets three people: gun, off, and on.",
-      "cameraPreset": "corner_three",
-      "theme": "light",
-      "captionWords": [
-        "GUN,",
-        "OFF,",
-        "*ON*"
-      ],
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
-      "jacks": true,
-      "tyres": "old",
-      "newCompound": "medium",
-      "pitLight": "red",
-      "crewSpot": [
-        "gun",
-        "off",
-        "on"
-      ],
-      "crewSpotSec": [
-        2.1,
-        2.72,
-        3.62
-      ],
-      "id": 6
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "WHEEL NUT",
-      "durationSec": 3.0,
-      "voLine": "One single nut holds every wheel in place.",
-      "cameraPreset": "nut_macro",
-      "theme": "carbon",
-      "captionWords": [
-        "ONE",
-        "*NUT*"
-      ],
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
-      "jacks": true,
-      "tyres": "old",
-      "newCompound": "medium",
-      "pitLight": "red",
-      "calloutTarget": "wheel_nut",
-      "id": 7
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "WHEEL GUN",
-      "durationSec": 3.0,
-      "voLine": "The wheel gun spins it loose in a blink.",
-      "cameraPreset": "front_axle_high",
-      "theme": "carbon",
-      "captionWords": [
-        "IN A",
-        "*BLINK*"
-      ],
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
-      "jacks": true,
-      "tyres": "off",
+      "jacksDelaySec": 0.45,
+      "jacksDownSec": 2.05,
+      "tyres": "new",
       "tyresFrom": "old",
-      "tyresDelaySec": 1.15,
-      "newCompound": "medium",
-      "pitLight": "red",
-      "calloutTarget": "wheel_gun",
-      "id": 8
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": null,
-      "durationSec": 3.0,
-      "voLine": "No fuel goes in. Refuelling was banned in 2010.",
-      "cameraPreset": "box_rear_high",
-      "theme": "light",
-      "captionWords": [
-        "NO",
-        "*REFUELLING*"
-      ],
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
-      "jacks": true,
-      "tyres": "new",
-      "tyresFrom": "off",
-      "tyresDelaySec": 0.3,
-      "newCompound": "medium",
-      "pitLight": "red",
-      "infoCard": {
-        "type": "stat",
-        "value": "2010",
-        "label": "Refuelling banned since"
-      },
-      "id": 9
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "RELEASE LIGHT",
-      "durationSec": 3.0,
-      "voLine": "All four guns done? The light flicks to green.",
-      "cameraPreset": "gantry_low",
-      "theme": "carbon",
-      "captionWords": [
-        "LIGHT GOES",
-        "*GREEN*"
-      ],
-      "highlightColor": "#22C55E",
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
-      "jacks": false,
-      "jacksFrom": true,
-      "jacksDelaySec": 1.45,
-      "tyres": "new",
-      "newCompound": "medium",
-      "gunChecksSec": [
-        0.4,
-        0.6,
-        0.8,
-        0.98
-      ],
+      "tyresDelaySec": 0.6,
+      "newCompound": "hard",
       "pitLight": "green",
       "pitLightFrom": "red",
-      "pitLightDelaySec": 2.48,
-      "calloutTarget": "pit_light",
-      "id": 10
+      "pitLightDelaySec": 2.35,
+      "calloutLabel": "CHEAP STOP",
+      "calloutTarget": "pit_crew",
+      "captionWords": [
+        "*CHEAP*",
+        "PIT STOP"
+      ],
+      "id": 8,
+      "durationSec": 3.0
     },
     {
       "drsOpen": false,
-      "tireCompound": "soft",
       "showAirflow": false,
       "glowBrakes": false,
-      "calloutLabel": "PENALTY",
-      "durationSec": 3.0,
-      "voLine": "Go too early, and it's an unsafe release penalty.",
-      "cameraPreset": "release_chase",
-      "theme": "carbon",
-      "captionWords": [
-        "UNSAFE",
-        "*RELEASE*"
-      ],
-      "speed": 2.2,
+      "voLine": "You rejoin on fresh tyres, still near the front.",
+      "cameraPreset": "rejoin_high",
+      "theme": "light",
+      "tireCompound": "medium",
+      "speed": 0.8,
       "speedFrom": 0,
-      "speedDelaySec": 0.3,
+      "speedDelaySec": 0.1,
+      "speedEaseSec": 0.9,
       "pitBox": "leave",
       "crewIn": true,
+      "jacks": false,
       "tyres": "new",
-      "newCompound": "medium",
-      "pitLight": "warn",
-      "pitLightFrom": "red",
-      "pitLightDelaySec": 0.62,
-      "calloutTarget": "pit_light",
-      "id": 11,
-      "speedEaseSec": 1.0
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "hard",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "2 COMPOUNDS",
-      "durationSec": 3.0,
-      "voLine": "Why stop at all? Dry races need two compounds.",
-      "cameraPreset": "compound_rear",
-      "theme": "light",
-      "captionWords": [
-        "TWO",
-        "*COMPOUNDS*"
+      "tyresFrom": "new",
+      "newCompound": "hard",
+      "pitLight": "green",
+      "pitLightFrom": "green",
+      "tower": [
+        {
+          "code": "GRN",
+          "color": "#2E9E5B",
+          "tyre": "medium",
+          "note": "LEADER"
+        },
+        {
+          "code": "YEL",
+          "color": "#E8B10A",
+          "tyre": "medium",
+          "note": "+0.6"
+        },
+        {
+          "code": "YOU",
+          "color": "#2F5BFF",
+          "tyre": "hard",
+          "note": "FRESH"
+        },
+        {
+          "code": "ORG",
+          "color": "#FF7A1A",
+          "tyre": "hard",
+          "note": "+1.1"
+        },
+        {
+          "code": "PUR",
+          "color": "#8B5CF6",
+          "tyre": "medium",
+          "note": "+1.5"
+        },
+        {
+          "code": "CYN",
+          "color": "#22B8CF",
+          "tyre": "medium",
+          "note": "+2.0"
+        }
       ],
-      "speed": 0.8,
-      "calloutTarget": "tire_rl",
-      "id": 12,
-      "tireSwapDelaySec": 2.3
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "hard",
-      "showAirflow": false,
-      "glowBrakes": false,
-      "calloutLabel": "FRESH TYRES",
-      "durationSec": 3.0,
-      "voLine": "That's the undercut: pit first, fresh tyres jump you ahead.",
-      "cameraPreset": "undercut_side",
-      "theme": "light",
-      "captionWords": [
-        "THE",
-        "*UNDERCUT*"
+      "towerFrom": [
+        {
+          "code": "GRN",
+          "color": "#2E9E5B",
+          "tyre": "medium",
+          "note": "LEADER"
+        },
+        {
+          "code": "YEL",
+          "color": "#E8B10A",
+          "tyre": "medium",
+          "note": "+0.6"
+        },
+        {
+          "code": "YOU",
+          "color": "#2F5BFF",
+          "tyre": "medium",
+          "note": "PIT"
+        },
+        {
+          "code": "ORG",
+          "color": "#FF7A1A",
+          "tyre": "hard",
+          "note": "+1.1"
+        },
+        {
+          "code": "PUR",
+          "color": "#8B5CF6",
+          "tyre": "medium",
+          "note": "+1.5"
+        },
+        {
+          "code": "CYN",
+          "color": "#22B8CF",
+          "tyre": "medium",
+          "note": "+2.0"
+        }
       ],
-      "speed": 1.3,
-      "rival": true,
-      "rivalXFrom": 3.0,
-      "rivalX": -9.0,
-      "rivalMoveDelaySec": 2.9,
-      "calloutTarget": "tire_rl",
-      "id": 13
-    },
-    {
-      "drsOpen": false,
-      "tireCompound": "soft",
-      "showAirflow": false,
-      "glowBrakes": false,
+      "towerSwapSec": 1.2,
       "calloutLabel": null,
-      "durationSec": 3.0,
-      "voLine": "Two seconds can win a race. Follow Parc Fermé.",
-      "cameraPreset": "finale_pit",
+      "captionWords": [
+        "FRESH",
+        "*TYRES*"
+      ],
+      "id": 9,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "Rivals who pitted earlier, under green, lose out.",
+      "cameraPreset": "lane_drop_top",
+      "theme": "light",
+      "tireCompound": "hard",
+      "tireSwapDelaySec": 0,
+      "speed": 0.6,
+      "rival": true,
+      "rivalLivery": "#FF7A1A",
+      "rivalCompound": "hard",
+      "rivalXFrom": 3.0,
+      "rivalX": -11.0,
+      "rivalZ": -2.7,
+      "rivalMoveDelaySec": 1.9,
+      "tower": [
+        {
+          "code": "GRN",
+          "color": "#2E9E5B",
+          "tyre": "medium",
+          "note": "LEADER"
+        },
+        {
+          "code": "YEL",
+          "color": "#E8B10A",
+          "tyre": "medium",
+          "note": "+0.6"
+        },
+        {
+          "code": "YOU",
+          "color": "#2F5BFF",
+          "tyre": "hard",
+          "note": "FRESH"
+        },
+        {
+          "code": "PUR",
+          "color": "#8B5CF6",
+          "tyre": "medium",
+          "note": "+1.5"
+        },
+        {
+          "code": "CYN",
+          "color": "#22B8CF",
+          "tyre": "medium",
+          "note": "+2.0"
+        },
+        {
+          "code": "ORG",
+          "color": "#FF7A1A",
+          "tyre": "hard",
+          "note": "▼2"
+        }
+      ],
+      "towerFrom": [
+        {
+          "code": "GRN",
+          "color": "#2E9E5B",
+          "tyre": "medium",
+          "note": "LEADER"
+        },
+        {
+          "code": "YEL",
+          "color": "#E8B10A",
+          "tyre": "medium",
+          "note": "+0.6"
+        },
+        {
+          "code": "YOU",
+          "color": "#2F5BFF",
+          "tyre": "hard",
+          "note": "FRESH"
+        },
+        {
+          "code": "ORG",
+          "color": "#FF7A1A",
+          "tyre": "hard",
+          "note": "+1.1"
+        },
+        {
+          "code": "PUR",
+          "color": "#8B5CF6",
+          "tyre": "medium",
+          "note": "+1.5"
+        },
+        {
+          "code": "CYN",
+          "color": "#22B8CF",
+          "tyre": "medium",
+          "note": "+2.0"
+        }
+      ],
+      "towerSwapSec": 2.0,
+      "calloutLabel": null,
+      "captionWords": [
+        "RIVALS",
+        "*LOSE OUT*"
+      ],
+      "id": 10,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "And nobody may overtake until the restart.",
+      "cameraPreset": "sc_nose_on",
       "theme": "carbon",
+      "tireCompound": "hard",
+      "speed": 0.6,
+      "safetyCar": true,
+      "safetyCarFrom": true,
+      "packCars": 2,
+      "packCarsFrom": 2,
+      "packGap": 7.0,
+      "packGapFrom": 7.0,
+      "showGaps": true,
+      "lightPanel": "sc",
+      "calloutLabel": "NO OVERTAKING",
+      "calloutTarget": "pack_gap",
+      "captionWords": [
+        "NO",
+        "*OVERTAKING*"
+      ],
+      "id": 11,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "On its final lap, the Safety Car's lights go out.",
+      "cameraPreset": "lightbar_macro",
+      "theme": "carbon",
+      "tireCompound": "hard",
+      "speed": 0.6,
+      "safetyCar": true,
+      "packCars": 2,
+      "packGap": 7.0,
+      "lightPanel": "sc",
+      "scLights": false,
+      "scLightsFrom": true,
+      "scLightsDelaySec": 2.2,
+      "calloutLabel": "IN THIS LAP",
+      "calloutTarget": "sc_lights",
+      "captionWords": [
+        "LIGHTS",
+        "*OUT*"
+      ],
+      "highlightColor": "#FFC21A",
+      "id": 12,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "Then the leader picks the moment to go.",
+      "cameraPreset": "restart_chase",
+      "theme": "carbon",
+      "tireCompound": "hard",
+      "speed": 1.6,
+      "speedFrom": 0.6,
+      "speedDelaySec": 2.0,
+      "safetyCar": true,
+      "scLights": false,
+      "scZ": -2.9,
+      "scX": 4.0,
+      "scMoveDelaySec": 0.3,
+      "packCars": 2,
+      "packGap": 7.0,
+      "lightPanel": "green",
+      "lightPanelFrom": "sc",
+      "panelDelaySec": 2.0,
+      "calloutLabel": null,
+      "captionWords": [
+        "LEADER",
+        "*GOES*"
+      ],
+      "highlightColor": "#22C55E",
+      "id": 13,
+      "durationSec": 3.0
+    },
+    {
+      "drsOpen": false,
+      "showAirflow": false,
+      "glowBrakes": false,
+      "voLine": "Perfect timing can win a race. Follow Parc Fermé.",
+      "cameraPreset": "finale_train",
+      "theme": "carbon",
+      "tireCompound": "hard",
+      "speed": 1.5,
+      "safetyCar": false,
+      "safetyCarFrom": false,
+      "packCars": 2,
+      "packGapFrom": 7.0,
+      "packGap": 10.5,
+      "packGapDelaySec": 0.2,
+      "lightPanel": "green",
+      "calloutLabel": null,
       "captionWords": [
         "FOLLOW",
         "*PARC FERMÉ*"
       ],
-      "speed": 0,
-      "pitBox": "parked",
-      "crewIn": true,
-      "crewInFrom": true,
-      "jacks": false,
-      "jacksFrom": false,
-      "tyres": "new",
-      "tyresFrom": "new",
-      "newCompound": "medium",
-      "pitLight": "green",
-      "pitLightFrom": "green",
-      "id": 14
+      "id": 14,
+      "durationSec": 3.0
     }
   ]
 }
