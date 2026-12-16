@@ -1,37 +1,39 @@
-# What Is F1's Virtual Safety Car? (There's No Car)
+# How Does an F1 Car Suck Itself to the Track?
 
-- **Pillar:** Virtual Safety Car
-- **Slug:** `f1-virtual-safety-car`
-- **Hook (0-2s, on screen: a trackside LED marshal panel flashing a yellow "VSC" behind the car, then the car visibly slowing, brakes glowing):** "See that VSC sign? Every F1 car just slowed down."
-- **Length:** 127 words; take 2 read 53.8s raw, 50.3s after tightening pauses to 0.32s (video 51.3s)
-- **New visuals:** a procedural FIA-style LED marshal light panel (dot-matrix "VSC", flashes, then turns green), a cyan hologram "ghost" car (the virtual car / target pace) that materialises and dissolves with a scan sweep and turns red when the real car gets ahead of it, solid rival cars ahead with gap markers on the floor, a VSC delta screen on the steering wheel, speed changes you can see (wheels and floor grid slow to a crawl, then launch at the green), and new camera presets (none of the angles from episodes 1-4).
+- **Pillar:** Ground Effect
+- **Slug:** `f1-ground-effect`
+- **Hook (0-2s, on screen: big downforce arrows slam onto the car from above, the car squats and a blue suction glow lights up the track under its floor, filmed at floor level):** "This F1 car is being sucked into the track."
+- **Length:** 124 words; take 2 reads 52.7s raw, 50.3s of speech after tightening pauses, video 51.3s
+- **New visuals:** a new procedural ground-effect floor (two Venturi tunnels with fences, throat, diffuser ramps, a wooden plank with titanium skids), a glass-floor camera that looks up at the car's underside, an X-ray mode (the bodywork turns into a hologram, the floor stays solid), glowing airflow inside the tunnels that speeds up through the throat and turns red when it stalls, a blue low-pressure field on the track, downforce arrows, a ride-height gauge as the car lowers, porpoising (the car hops and slams down), sparks from the titanium skids, the 2026 floor flattening on screen, and 15 new camera presets (none of the angles from episodes 1-5).
 
 ## Script
 
-See that VSC sign? Every F1 car just slowed down.
-VSC means Virtual Safety Car. But there's no car.
-Since 2015, it slows the race so marshals can work.
-Every driver must stay slower than a set target time.
-The steering wheel shows a live delta to that target.
-Positive? You're safe. Negative? You're too fast.
-Too fast, and the stewards can hand you a penalty.
-Overtaking is banned, so the running order freezes.
-And unlike a real Safety Car, nobody bunches up.
-The gaps between cars stay roughly the same.
-The secret? Pit now, and you lose far less time.
-Rivals are crawling, so teams call it a cheap stop.
-Then "VSC ending" flashes. Seconds later, it's green.
-Invisible car, very real rules. Follow Parc Fermé!
+This F1 car is being sucked into the track.
+No magnets, no glue. It's called ground effect.
+In 2022, F1 floors got two giant tunnels.
+They squeeze the air, so it speeds up.
+Faster air means low pressure under the car.
+Higher pressure above pushes the whole car down.
+At the back, the diffuser lets the air expand.
+The secret? The lower the car, the stronger the pull.
+But too low, and the airflow chokes and stalls.
+Grip vanishes, the car pops up, then slams back down.
+That bouncing is porpoising. It plagued 2022.
+Those sparks? Titanium skids in the plank.
+Wear the plank too thin? Disqualified.
+For 2026, floors got flatter, with less ground effect.
+The only glue is air. Follow Parc Fermé.
 
 ## Fact check
 
-- Under a Virtual Safety Car the marshal light panels show "VSC" (with double waved yellow flags) and every car must slow down. ✔
-- VSC = Virtual Safety Car: the race is neutralised without a physical safety car on track. ✔
-- The VSC was introduced in F1 in 2015 (after the FIA review of the 2014 Japanese Grand Prix accident) so marshals and recovery crews can work trackside while cars slow down. ✔ (worded as "since 2015 ... so marshals can work")
-- Drivers must stay above a minimum time set by the FIA (checked per marshalling sector), i.e. drive slower than a target pace. ✔ (simplified to "stay slower than a set target time")
-- The dashboard on the steering wheel shows a live delta to that reference; drivers must keep it positive. ✔
-- Going faster than the VSC reference (a negative delta) is investigated by the stewards and can be penalised. ✔ ("can hand you a penalty", no specific penalty claimed)
-- Overtaking is not allowed under the VSC (narrow exceptions such as a car slowing with a problem or entering the pits). ✔ (kept general)
-- Unlike a real Safety Car, the field does not queue up behind a lead vehicle, so cars do not bunch up and gaps stay roughly the same. ✔ ("roughly")
-- A pit stop under the VSC loses much less time than under green-flag racing because rivals on track are going slower; teams call it a "cheap" pit stop. ✔ (no exact figure)
-- When the VSC is withdrawn, "VSC ENDING" is shown to drivers, and a few seconds later the panels go green and racing resumes. ✔ (no exact number of seconds)
+- Ground effect: the car's underbody accelerates the air beneath it, creating low pressure that pulls the car towards the track (downforce without the drag cost of big wings). ✔
+- The 2022 technical rules brought ground effect back to F1 with two large Venturi tunnels under the floor (one each side of the chassis). ✔ ("In 2022 ... two giant tunnels")
+- A Venturi tunnel narrows to a throat, so the air speeds up and its pressure drops (Bernoulli); the pressure difference between the top of the car and the underside pushes the car down. ✔ (simplified)
+- The diffuser at the rear expands the flow again, slowing it and recovering pressure, which lets the tunnels pull harder. ✔ (worded as "lets the air expand")
+- Ground-effect downforce rises as the floor gets closer to the track, up to a point. ✔
+- Too close to the ground, the underfloor flow chokes / separates (stalls) and downforce drops suddenly. ✔
+- Porpoising: the floor stalls, the car loses downforce and rises, the flow reattaches and sucks it back down, in a repeating bounce. ✔ (one standard explanation)
+- Porpoising was a major problem across the grid in 2022, the first year of the ground-effect rules. ✔
+- The sparks come from titanium skid blocks set into the plank (the skid block under the car). ✔
+- The plank is measured after the race; excessive wear means disqualification (e.g. Hamilton and Leclerc at the 2023 United States GP). ✔ (no thickness figures claimed)
+- The 2026 rules use a flatter (partially flat) floor with a less powerful diffuser, reducing ground-effect downforce. ✔ (no percentages claimed)

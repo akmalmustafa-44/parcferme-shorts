@@ -58,7 +58,17 @@
       "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector (flow 5H0xycCJeAC02bFBz9RP), take 2 (generation uUXE5UKUdaRXCmB7CxNh, pitch closest to episode 1), natural speed, pauses capped at 0.32s",
       "music": "ElevenLabs Music v2.5, original instrumental motorsport-electronic bed at 128 BPM (generation eGEt3y6oaNoEfxsribLr, least 1-4 kHz midrange of 4 takes), fitted with scripts/fit_music.py",
       "visuals": "new race-situation props: LED marshal panel (VSC -> green), cyan hologram ghost car (virtual car / target pace, turns red when passed), rival cars with floor gap markers, VSC delta screen on the wheel, visible speed changes; 15 new camera presets (panel_hook, sweep_low, chase_high, nose_ground, twin_lanes, cockpit_shoulder(_left), lanes_top, tcam, helicopter, gap_tele, rear_low_center, pack_front, panel_low, finale_wide), none of the episode 1-4 angles"
+    },
+    {
+      "date": "2026-12-16",
+      "slug": "f1-ground-effect",
+      "pillar": "Ground Effect",
+      "title": "How Does an F1 Car Suck Itself to the Track?",
+      "output": "output/2026-12-16_f1-ground-effect.mp4",
+      "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector (flow IL7VKOLH5bA6ex7oT5O3), take 2 (generation UR3TrRngQCcqftgf31Fr, pitch closest to episode 1; take 1 read higher), natural speed, pauses capped at 0.32s",
+      "music": "ElevenLabs Music v2.5, original dark tech motorsport-electronic bed at 128 BPM (generation Hfg19r6m3tvU6w3jFp9P: hardest start, least 1-4 kHz midrange and longest groove of the 3 takes that completed; the 4th failed server-side), fitted with scripts/fit_music.py",
+      "visuals": "new underfloor engine: 2022-style Venturi floor (twin tunnels, inlet fences, diffuser strakes, plank + titanium skids), see-through X-ray bodywork, glowing tunnel flow that speeds up at the throat, low-pressure field on the ground, slamming downforce arrows, ride-height drop + gauge, flow stall, porpoising hops, titanium spark showers, red plank warning, floor morphing to the flatter 2026 shape; 15 new camera presets (suck_hook, under_glass from below the floor, xray_high, tunnel_mouth, ground_side_tele, crane_high, diffuser_low, ride_gauge, under_rear, porpoise_tele, chase_bounce, spark_rear_low, plank_macro, xray_side, finale_crane), none of the episode 1-5 angles"
     }
   ],
-  "next_pillar": "Ground Effect"
+  "next_pillar": "Pit Stops"
 }

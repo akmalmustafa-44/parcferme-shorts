@@ -60,7 +60,7 @@ Every beat **must** specify:
 
 | field | values |
 |---|---|
-| `cameraPreset` | car: `hero_3q`, `top_down`, `side_aero`, `rear_drs_closeup`, `front_wing_closeup`, `wheel_tire_closeup`, `rear_3q`, `cockpit_halo`, `low_front`, `pov_cockpit` (driver's eye), `cockpit_top`, `orbit_high` (fast high orbit), `hero_left_low`; steering wheel (needs `heroWheel: true`): `wheel_face`, `wheel_orbit`, `wheel_top`, `wheel_back`, `wheel_under`, `wheel_macro` (screen), `wheel_3q_left`, `wheel_3q_right`, `wheel_dutch` (tilted), `wheel_side`, `wheel_hub`; race situation (episode 5+, around the LED panel / ghost lane / rivals ahead): `panel_hook` (long lens from behind, panel up ahead), `sweep_low`, `chase_high`, `nose_ground` (head-on at floor level), `twin_lanes`, `cockpit_shoulder` / `cockpit_shoulder_left` (over the driver's shoulder onto the wheel screen), `lanes_top`, `tcam` (onboard above the airbox), `helicopter`, `gap_tele`, `rear_low_center`, `pack_front`, `panel_low`, `finale_wide` |
+| `cameraPreset` | car: `hero_3q`, `top_down`, `side_aero`, `rear_drs_closeup`, `front_wing_closeup`, `wheel_tire_closeup`, `rear_3q`, `cockpit_halo`, `low_front`, `pov_cockpit` (driver's eye), `cockpit_top`, `orbit_high` (fast high orbit), `hero_left_low`; steering wheel (needs `heroWheel: true`): `wheel_face`, `wheel_orbit`, `wheel_top`, `wheel_back`, `wheel_under`, `wheel_macro` (screen), `wheel_3q_left`, `wheel_3q_right`, `wheel_dutch` (tilted), `wheel_side`, `wheel_hub`; race situation (episode 5+, around the LED panel / ghost lane / rivals ahead): `panel_hook` (long lens from behind, panel up ahead), `sweep_low`, `chase_high`, `nose_ground` (head-on at floor level), `twin_lanes`, `cockpit_shoulder` / `cockpit_shoulder_left` (over the driver's shoulder onto the wheel screen), `lanes_top`, `tcam` (onboard above the airbox), `helicopter`, `gap_tele`, `rear_low_center`, `pack_front`, `panel_low`, `finale_wide`; ground effect / underfloor (episode 6+): `suck_hook` (low front 3/4, arrows pushing down), `under_glass` (looking up through a glass floor; `under` cams may go below the studio floor), `xray_high`, `tunnel_mouth` (into the Venturi inlet), `ground_side_tele` (long lens at ground level), `crane_high`, `diffuser_low`, `ride_gauge` (low front 3/4 onto the ride-height gauge), `under_rear` (from below, rear), `porpoise_tele`, `chase_bounce` (shaky chase), `spark_rear_low`, `plank_macro` (under the plank), `xray_side` (side X-ray of the tunnel profile), `finale_crane` |
 | `drsOpen` | `true` / `false`: rear upper flap physically opens/closes (also use for 2026 straight-mode) |
 | `tireCompound` | `soft` (red #E10600), `medium` (yellow #FFD700), `hard` (white #F4F1EA), `intermediate` (green), `wet` (blue) |
 | `showAirflow` | `true` / `false`: cyan streamlines over wings/body, red underfloor flow |
@@ -74,7 +74,7 @@ Plus: `id`, `durationSec` (target, 2.5-3.5), `voLine`, and, as needed, `calloutT
 `rear_wing`, `drs_flap`, `floor`, `diffuser`, `front_suspension`, `rear_suspension`, and on the
 steering wheel `wheel_display`, `wheel_shift_lights`, `btn_pit`, `btn_radio`, `btn_drink`,
 `btn_overtake`, `rotary_left`, `rotary_right`, `paddle_shift`, `paddle_clutch`, `wheel_grip`,
-`wheel_hub`, and on the scene props `light_panel`, `ghost_car`, `pack_gap`), `calloutDy` (px from the anchor to the label, + = below, when the auto route
+`wheel_hub`, on the scene props `light_panel`, `ghost_car`, `pack_gap`, and under the car `venturi`, `throat`, `underfloor`, `plank`, `skid`, `ride_height`, `low_pressure`), `calloutDy` (px from the anchor to the label, + = below, when the auto route
 lands on the subject in a close-up),
 `captionPosition` (`top` default | `bottom`), `highlightColor`, per-beat `theme` override,
 `speed` (wheel/airflow speed, 0.7-1.6), `frontFlapOpen`, `drsOpenFrom` / `frontFlapOpenFrom`
@@ -111,6 +111,23 @@ straight ahead in our lane); `packCars` (0-2 rival cars ahead in our lane, they 
 ahead or launch away) + `packGap` (m, default 9.5), `packDelaySec`; `showGaps` (measuring lines on
 the floor between the cars, callout target `pack_gap`). The hologram reads best on carbon.
 
+Ground-effect fields (`studio/src/lib/floorSpec.ts`, `studio/src/three/GroundFx.tsx`; floor, plank
+and aero pillars): the car has a 2022-style Venturi floor (two tunnels, inlet fences, diffuser
+strakes, plank with titanium skids). Every toggle below has a `...From` (state at the beat start,
+default the previous beat's) and a delay: `xray` (+ `xrayDelaySec`: bodywork sweeps into a
+see-through hologram so the tunnels show), `tunnelFlow` (+ `tunnelDelaySec`: cyan streaks racing
+through the tunnels, fastest at the throat), `pressureMap` (+ `pressureDelaySec`: blue
+low-pressure field on the ground under the car, stronger the lower it rides), `downforceArrows`
+(+ `arrowsDelaySec`: red arrows slam down onto the car), `stall` (+ `stallDelaySec`: flow breaks
+up and turns red, suction collapses), `rideHeight` (mm, 9-80, default 50; `rideHeightFrom` +
+`rideDelaySec` drop or raise the car on screen), `showRideGauge` (gap bracket beside the floor),
+`porpoise` (+ `porpoiseDelaySec`, `porpoisePeriodSec`) or exact `porpoiseSec: [..]` beat-local
+hops (time them to "pops up"/"slams"; ride height <= 20 so the plank hits), `sparks` (titanium
+showers on every contact plus a stream), `floorFlat` (+ `floorFlatDelaySec`: tunnels morph to
+the flatter 2026 floor), `plankWarn` (+ `plankWarnDelaySec`: the plank pulses red).
+build_audio.py adds suction whumps, X-ray sweeps, stall sputter + beeps, porpoise thumps,
+spark crackle, a floor servo whirr and plank-warning beeps.
+
 Direction rules:
 - **Never the same `cameraPreset` twice in a row**: the camera springs to a new preset at
   every cut and drifts through every beat, so the frame is never static.
@@ -122,7 +139,7 @@ Direction rules:
   taknak angle yang sama"): check the previous episode's presets in `data/storyboard.json`
   history / `data/episode_log.json` and lead with angles it did not use; add a new preset in
   `studio/src/lib/camera.ts` (+ `CAMERAS` in update_episode.py) when the topic needs one.
-- Last beat: a wide car shot (`hero_3q`, `hero_left_low`, `orbit_high`, `finale_wide`) + payoff caption
+- Last beat: a wide car shot (`hero_3q`, `hero_left_low`, `orbit_high`, `finale_wide`, `finale_crane`) + payoff caption
   (e.g. `["FOLLOW", "*PARC FERMÉ*"]`).
 - Captions/callouts are kept inside the TikTok/Reels safe zone automatically (no text in the
   top 220px, bottom 380px or right 140px). Don't fight it with manual positions.
@@ -181,7 +198,7 @@ Direction rules:
 3. **SFX + mix**: `.venv/bin/python scripts/build_audio.py` reads `data/storyboard.json`,
    synthesises UI pops/whooshes synced to every scene transition and callout (plus DRS clacks,
    compound-swap blips, brake sizzle, wheel clicks, LED-panel chimes, hologram sweeps, engine
-   spools and delta warnings), auto-ducks them under the voiceover, lays
+   spools, delta warnings and the ground-effect sounds), auto-ducks them under the voiceover, lays
    `audio/music_bed.mp3` (if present) 9 dB under the voice between lines and 14 dB under it while
    speaking (`--music-db`, `--music-duck-db`, `--no-music`), masters to -14 LUFS and writes
    `audio/final_mix.mp3` + `data/timeline.json`.
@@ -229,6 +246,9 @@ studio/                        Remotion project
   src/three/hologram.ts        hologram shader for the ghost car (fresnel, scanlines, scan sweep)
   src/three/GapMarkers.tsx     floor measuring lines between our car and rivals ahead
   src/lib/trackSpec.ts         panel pose, ghost lane, rival spacing, prop callout anchors
+  src/lib/floorSpec.ts         Venturi floor shape (tunnel roof profile, plank, skids), floor anchors
+  src/three/underbody.ts       floor / fence / tunnel-glow geometry (+ flat 2026 morph target)
+  src/three/GroundFx.tsx       tunnel-flow shader, pressure field, downforce arrows, sparks, ride gauge
   src/three/Airflow.tsx        animated cyan/red streamlines (bend with the DRS flap)
   src/three/StudioBackdrop.tsx light (#F3F4F6) / carbon (#111318) infinite studio, lights, shadows
   src/lib/camera.ts            spring-interpolated camera presets with per-beat drift

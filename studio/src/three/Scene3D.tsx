@@ -5,11 +5,13 @@ import type { CameraState } from "../lib/camera";
 import type { SceneState } from "../lib/timeline";
 import { CAR } from "../lib/carSpec";
 import { mixHex, type ThemeColors } from "../lib/theme";
+import { FLOOR } from "../lib/floorSpec";
 import { GHOST, PACK } from "../lib/trackSpec";
 import { Airflow } from "./Airflow";
 import { CameraRig } from "./CameraRig";
 import { F1Car3D } from "./F1Car3D";
 import { GapMarkers } from "./GapMarkers";
+import { DownforceArrows, PressureField, RideGauge, Sparks } from "./GroundFx";
 import { LightPanel3D } from "./LightPanel3D";
 import { SteeringWheel3D } from "./SteeringWheel3D";
 import { StudioBackdrop } from "./StudioBackdrop";
@@ -20,7 +22,13 @@ export const Scene3D: React.FC<{
   theme: ThemeColors;
   width: number;
   height: number;
-}> = ({ scene, camera, theme, width, height }) => (
+}> = ({ scene, camera, theme, width, height }) => {
+  const g = scene.ground;
+  const light = 1 - scene.themeMix;
+  // X-ray sweep: painted parts survive ahead of the edge, the hologram twin draws behind it.
+  const xrayEdge = -2.8 + 6.3 * g.xray;
+  const camSide = Math.sign(camera.position[2] - camera.target[2]) || 1;
+  return (
   <ThreeCanvas
     width={width}
     height={height}
@@ -32,6 +40,7 @@ export const Scene3D: React.FC<{
       gl.toneMapping = THREE.NeutralToneMapping;
       gl.toneMappingExposure = 1.0;
       gl.shadowMap.type = THREE.PCFShadowMap;
+      gl.localClippingEnabled = true;
     }}
   >
     <CameraRig state={camera} width={width} height={height} />
@@ -40,6 +49,7 @@ export const Scene3D: React.FC<{
       themeMix={scene.themeMix}
       distance={scene.wheelAngle * CAR.wheelRadius}
       camDist={Math.hypot(...camera.position.map((v, i) => v - camera.target[i]))}
+      camY={camera.position[1]}
     />
     <F1Car3D
       drsOpen={scene.drsOpen}
@@ -49,8 +59,38 @@ export const Scene3D: React.FC<{
       brakeGlow={scene.brakeGlow}
       wheelAngle={scene.wheelAngle}
       contactShadowOpacity={theme.contactShadowOpacity}
+      bodyY={g.bodyY}
+      bodyPitch={g.pitch}
+      floorFlat={g.flat}
+      plankWarn={g.plankWarn}
+      clipX={g.xray > 0.001 ? xrayEdge : null}
+      tunnel={{ opacity: g.tunnel, time: scene.flowTime, stall: g.stall, depth: 1, light, xray: g.xray }}
     />
-    <SteeringWheel3D state={scene.wheel} />
+    {g.xray > 0.001 ? (
+      <F1Car3D
+        drsOpen={scene.drsOpen}
+        frontFlapOpen={scene.frontFlapOpen}
+        tireColor={scene.tireColor}
+        brakeGlow={0}
+        wheelAngle={scene.wheelAngle}
+        bodyY={g.bodyY}
+        bodyPitch={g.pitch}
+        hideUnderbody
+        hologram={{ reveal: g.xray, originX: 0, color: light > 0.5 ? "#5F7FA3" : "#8FB0D0", time: g.time, light, fade: 0.42 }}
+      />
+    ) : null}
+    <PressureField strength={g.pressure} stall={g.stall} flat={g.flat} time={scene.flowTime} light={light} />
+    <DownforceArrows
+      amount={g.arrows}
+      strength={g.arrowStrength}
+      sinceOn={g.arrowsSince}
+      time={g.time}
+      bodyY={g.bodyY}
+      light={light}
+    />
+    <Sparks events={g.sparks} time={g.time} bodyY={g.bodyY} light={light} />
+    <RideGauge amount={g.gauge} floorY={FLOOR.bottomY + g.bodyY} light={light} side={camSide} />
+    {g.xray < 0.5 ? <SteeringWheel3D state={scene.wheel} /> : null}
     <LightPanel3D state={scene.panel} />
     {scene.pack.x.map((x, i) => (
       <group key={`rival${i}`} position={[x, 0, 0]}>
@@ -82,6 +122,14 @@ export const Scene3D: React.FC<{
         />
       </group>
     ) : null}
-    <Airflow opacity={scene.airflow} time={scene.flowTime} drsOpen={scene.drsOpen} themeMix={scene.themeMix} />
+    <Airflow
+      opacity={scene.airflow}
+      time={scene.flowTime}
+      drsOpen={scene.drsOpen}
+      themeMix={scene.themeMix}
+      floorDy={g.bodyY}
+      floorFlat={g.flat}
+    />
   </ThreeCanvas>
-);
+  );
+};

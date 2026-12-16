@@ -1,6 +1,7 @@
 import { spring, type SpringConfig } from "remotion";
 import type { Beat, Episode, LightPanelMode, TireCompound } from "../types";
 import { COMPOUND_COLORS, mixHex } from "./theme";
+import { FLOOR, type SparkEvents } from "./floorSpec";
 import { GHOST, PACK } from "./trackSpec";
 import { wheelPose, type WheelPose } from "./wheelSpec";
 
@@ -79,6 +80,26 @@ export interface SceneState {
   panel: PanelState;
   ghost: GhostState;
   pack: PackState;
+  ground: GroundState;
+}
+
+/** Ground-effect layer (episode 6+): ride height, porpoising, X-ray, tunnel flow, suction, sparks. */
+export interface GroundState {
+  rideMm: number; // floor-to-track gap incl. porpoise hops
+  bodyY: number; // metres the body sits below (-) / above (+) its static height
+  pitch: number; // radians, + = nose up
+  xray: number; // 0 painted .. 1 hologram bodywork (sweep rear -> front)
+  tunnel: number; // tunnel-flow opacity
+  stall: number; // 0 attached .. 1 stalled flow
+  pressure: number; // low-pressure field strength (ride height + stall applied)
+  arrows: number; // downforce arrow visibility
+  arrowsSince: number; // seconds since the arrows slammed in this beat (-1 = settled)
+  arrowStrength: number;
+  gauge: number; // ride-height gauge visibility
+  flat: number; // 0 2022 floor .. 1 flatter 2026 floor
+  plankWarn: number; // 0..1 red pulse
+  sparks: SparkEvents;
+  time: number; // global seconds
 }
 
 /** Trackside LED light panel (lib/trackSpec.ts PANEL). */
@@ -341,6 +362,107 @@ const getPackState = (ctx: BeatContext, fps: number): PackState => {
   return { x, gap, gaps };
 };
 
+/** Beat-local seconds at which the plank hits the track (shared with scripts/build_audio.py). */
+export const porpoiseContacts = (beat: Beat, lengthSec: number): number[] => {
+  if (beat.porpoiseSec?.length) return beat.porpoiseSec;
+  if (!beat.porpoise) return [];
+  const start = beat.porpoiseDelaySec ?? 0.12;
+  const period = beat.porpoisePeriodSec ?? 0.42;
+  const out: number[] = [];
+  for (let k = 0; start + k * period <= lengthSec - 0.12; k++) out.push(start + k * period);
+  return out;
+};
+
+const STATIC_RIDE = FLOOR.staticRideMm;
+
+/** Porpoise hop height (m) at beat-local t: hops between contacts, a damped rebound after the last. */
+const hopAt = (contacts: number[], t: number) => {
+  if (!contacts.length || t < contacts[0]) return 0;
+  for (let k = 0; k < contacts.length - 1; k++) {
+    const c0 = contacts[k];
+    const c1 = contacts[k + 1];
+    if (t >= c0 && t < c1) {
+      const d = c1 - c0;
+      const h = Math.min(0.1, 0.55 * d * d);
+      const u = ((t - c0) / d) ** 0.7; // quick rise, slam down
+      return h * 4 * u * (1 - u);
+    }
+  }
+  const a = t - contacts[contacts.length - 1];
+  return 0.012 * Math.exp(-a * 4) * Math.abs(Math.sin(a * 11));
+};
+
+const sparkCache = new Map<string, SparkEvents>();
+
+/** Every spark emission of the episode (porpoise contacts + `sparks` showers), in global seconds. */
+export const getSparkEvents = (episode: Episode, fps: number): SparkEvents => {
+  const key = `${episode.slug}:${episode.durationInFrames}:${episode.beats
+    .map((b) => `${b.startFrame}-${b.endFrame}-${b.porpoise ? 1 : 0}-${(b.porpoiseSec ?? []).join("/")}-${b.porpoiseDelaySec ?? ""}-${b.porpoisePeriodSec ?? ""}-${b.sparks ? 1 : 0}`)
+    .join(",")}`;
+  const cached = sparkCache.get(key);
+  if (cached) return cached;
+  const contacts: number[] = [];
+  const streams: [number, number][] = [];
+  for (const b of episode.beats) {
+    const s0 = b.startFrame / fps;
+    const len = (b.endFrame - b.startFrame) / fps;
+    for (const c of porpoiseContacts(b, len)) contacts.push(s0 + c);
+    if (b.sparks) streams.push([s0 + 0.04, s0 + len]);
+  }
+  const ev = { contacts, streams };
+  sparkCache.set(key, ev);
+  return ev;
+};
+
+const getGroundState = (episode: Episode, ctx: BeatContext, frame: number, fps: number): GroundState => {
+  const { beat, prev, local, length } = ctx;
+  const t = local / fps;
+  const b = (v: boolean | undefined) => (v ? 1 : 0);
+  const onOff = (cur: boolean | undefined, from: boolean | undefined, delaySec: number, config: Partial<SpringConfig>) =>
+    springBetween(b(from ?? cur), b(cur), local, fps, config, Math.round(delaySec * fps));
+
+  // Ride height (mm) springs to the beat's value; porpoising adds hops on top.
+  const rideFrom = beat.rideHeightFrom ?? prev?.rideHeight ?? beat.rideHeight ?? STATIC_RIDE;
+  const rideTo = beat.rideHeight ?? STATIC_RIDE;
+  const base = springBetween(rideFrom, rideTo, local, fps, { damping: 15, stiffness: 120, mass: 0.8 }, Math.round((beat.rideDelaySec ?? 0.1) * fps));
+  const hop = hopAt(porpoiseContacts(beat, length / fps), t);
+  const rideMm = base + hop * 1000;
+
+  const xFrom = b(beat.xrayFrom ?? prev?.xray ?? beat.xray);
+  const xray = xFrom + (b(beat.xray) - xFrom) * smooth((t - (beat.xrayDelaySec ?? 0.15)) / 0.7);
+  const tunnel = onOff(beat.tunnelFlow, beat.tunnelFlowFrom ?? prev?.tunnelFlow, beat.tunnelDelaySec ?? 0.1, { damping: 20, stiffness: 110 });
+  const stall = onOff(beat.stall, beat.stallFrom ?? prev?.stall, beat.stallDelaySec ?? 0.1, { damping: 18, stiffness: 170 });
+  const pOn = onOff(beat.pressureMap, beat.pressureMapFrom ?? prev?.pressureMap, beat.pressureDelaySec ?? 0.15, { damping: 20, stiffness: 90 });
+  const rideFactor = Math.min(1.4, Math.max(0.5, 0.75 + (STATIC_RIDE - Math.min(base, STATIC_RIDE + 20)) / 70));
+  const aFrom = b(beat.downforceArrowsFrom ?? prev?.downforceArrows ?? beat.downforceArrows);
+  const aDelay = beat.arrowsDelaySec ?? 0.15;
+  const arrows = onOff(beat.downforceArrows, beat.downforceArrowsFrom ?? prev?.downforceArrows, aDelay, { damping: 20, stiffness: 160 });
+  const arrowsSince = aFrom === 0 && beat.downforceArrows ? t - aDelay : -1;
+  const gauge = onOff(beat.showRideGauge, prev?.showRideGauge, 0.2, { damping: 20, stiffness: 110 });
+  const fFrom = b(beat.floorFlatFrom ?? prev?.floorFlat ?? beat.floorFlat);
+  const flat = fFrom + (b(beat.floorFlat) - fFrom) * smooth((t - (beat.floorFlatDelaySec ?? 0.2)) / 0.9);
+  const warnOn = beat.plankWarn ? smooth((t - (beat.plankWarnDelaySec ?? 0.2)) / 0.12) : 0;
+  const plankWarn = warnOn * (0.55 + 0.45 * Math.cos((t - (beat.plankWarnDelaySec ?? 0.2)) * 13));
+
+  return {
+    rideMm,
+    bodyY: (rideMm - STATIC_RIDE) / 1000,
+    pitch: hop * 0.35,
+    xray,
+    tunnel,
+    stall,
+    pressure: pOn * rideFactor * (1 - 0.8 * stall) * (1 - 0.3 * flat),
+    arrows,
+    arrowsSince,
+    arrowStrength: rideFactor * (1 - 0.75 * stall),
+    gauge,
+    flat,
+    plankWarn,
+    sparks: getSparkEvents(episode, fps),
+    time: frame / fps,
+  };
+};
+
 const BASE_WHEEL_RATE = 7.5; // rad/s at speed 1 (kept well under the 10-spoke aliasing limit)
 const cumulativeCache = new Map<string, { wheel: Float64Array; flow: Float64Array }>();
 
@@ -435,5 +557,6 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     panel: getPanelState(ctx, frame, fps),
     ghost: getGhostState(ctx, frame, fps),
     pack: getPackState(ctx, fps),
+    ground: getGroundState(episode, ctx, frame, fps),
   };
 };

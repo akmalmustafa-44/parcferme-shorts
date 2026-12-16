@@ -3,6 +3,7 @@ import { AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, useDelayRender, 
 import { ensureFonts } from "./fonts";
 import { getCameraState } from "./lib/camera";
 import { getAnchor } from "./lib/carSpec";
+import { FLOOR, getFloorAnchor, isFloorTarget } from "./lib/floorSpec";
 import { getPropAnchor, isPropTarget } from "./lib/trackSpec";
 import { getWheelAnchor, isWheelTarget } from "./lib/wheelSpec";
 import { blendTheme, BRAND, SAFE, withAlpha } from "./lib/theme";
@@ -64,8 +65,16 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
     } else if (isPropTarget(beat.calloutTarget)) {
       // Scene props (light panel, ghost car, gap markers) sit at fixed world positions.
       point = getPropAnchor(beat.calloutTarget, { ghostX: scene.ghost.x, ghostZ: scene.ghost.z, packGap: scene.pack.gap }) ?? [0, 0, 0];
+    } else if (isFloorTarget(beat.calloutTarget)) {
+      // Underbody parts ride with the body (ride height / porpoising).
+      const depth = 1 - (1 - FLOOR.FLAT_DEPTH) * scene.ground.flat;
+      const world = getFloorAnchor(beat.calloutTarget, scene.ground.bodyY, depth) ?? [0, 0, 0];
+      const side = Math.sign(camera.position[2] - camera.target[2]) || 1;
+      point = [world[0], world[1], Math.abs(world[2]) * side];
     } else {
-      const world = getAnchor(beat.calloutTarget, scene.drsOpen);
+      const raw = getAnchor(beat.calloutTarget, scene.drsOpen);
+      const wheels = beat.calloutTarget.startsWith("tire_") || beat.calloutTarget === "brake_fl";
+      const world: [number, number, number] = [raw[0], raw[1] + (wheels ? 0 : scene.ground.bodyY), raw[2]];
       // Mirror the anchor to whichever side of the car faces the camera.
       const side = Math.sign(camera.position[2] - camera.target[2]) || 1;
       point = [world[0], world[1], Math.abs(world[2]) * side];

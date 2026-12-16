@@ -20,6 +20,8 @@ export interface CamParams {
   dolly: number; // fractional distance change over the beat (-0.1 = 10% push-in)
   panX?: number; // metres the target tracks along the car over the beat (tracking shot)
   roll?: number; // degrees of Dutch tilt (camera rotation about its view axis)
+  under?: boolean; // may go below the floor plane (looking up through the glass studio floor)
+  shake?: number; // handheld / onboard shake amplitude (degrees), e.g. a bouncing chase cam
 }
 
 export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
@@ -67,6 +69,23 @@ export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
   pack_front: { az: 26, el: 10, dist: 14, target: [5.6, 0.5, 0], fov: 40, driftAz: -3, driftEl: 0.3, dolly: -0.07 },
   panel_low: { az: 175.1, el: -4.9, dist: 14.1, target: [8, 1.9, -2.4], fov: 40, driftAz: -1.0, driftEl: 0.3, dolly: -0.1 },
   finale_wide: { az: 20, el: 28, dist: 19.5, target: [0.6, 0.4, -1.3], fov: 38, driftAz: 7, driftEl: -0.4, dolly: -0.06 },
+  // Episode 6+: ground-effect angles: floor level, under the glass studio floor (under: true),
+  // X-ray views of the Venturi floor, the diffuser, the ride-height gap and the sparks.
+  suck_hook: { az: 30, el: 2.5, dist: 8.5, target: [0.3, 0.75, 0], fov: 42, driftAz: -3, driftEl: 0.4, dolly: -0.1 },
+  under_glass: { az: 200, el: -58, dist: 5.6, target: [0.1, 0.06, 0], fov: 50, driftAz: 6, driftEl: 1.2, dolly: -0.08, under: true },
+  xray_high: { az: -35, el: 36, dist: 10.5, target: [0.0, 0.15, 0], fov: 40, driftAz: -5, driftEl: -0.6, dolly: -0.07 },
+  tunnel_mouth: { az: 48, el: 9, dist: 7.2, target: [0.3, 0.12, 0.2], fov: 40, driftAz: -6, driftEl: 0.3, dolly: -0.1 },
+  ground_side_tele: { az: 72, el: 17, dist: 17.5, target: [-0.1, 0.2, 0], fov: 32, driftAz: -1.5, driftEl: 0.2, dolly: -0.05 },
+  crane_high: { az: 10, el: 52, dist: 11, target: [0.2, 0.4, 0], fov: 42, driftAz: 3, driftEl: -3, dolly: -0.12 },
+  diffuser_low: { az: 188, el: 4, dist: 3.4, target: [-2.0, 0.2, 0], fov: 46, driftAz: -4, driftEl: 0.4, dolly: -0.1 },
+  ride_gauge: { az: 32, el: 2.2, dist: 6.5, target: [0.1, 0.2, 0.55], fov: 30, driftAz: 2, driftEl: 0.15, dolly: -0.1 },
+  under_rear: { az: 215, el: -38, dist: 4.8, target: [-0.6, 0.06, 0], fov: 48, driftAz: -5, driftEl: -1, dolly: -0.08, under: true },
+  porpoise_tele: { az: 18, el: 2, dist: 11, target: [0.2, 0.45, 0], fov: 26, driftAz: -0.8, driftEl: 0.05, dolly: -0.05 },
+  chase_bounce: { az: 180, el: 7, dist: 7.5, target: [0.0, 0.55, 0], fov: 40, driftAz: 2, driftEl: 0.2, dolly: -0.06, shake: 0.45 },
+  spark_rear_low: { az: 172, el: 2, dist: 5.4, target: [-1.0, 0.5, 0], fov: 50, driftAz: 3, driftEl: 0.2, dolly: -0.08, shake: 0.2 },
+  plank_macro: { az: 120, el: -42, dist: 2.2, target: [0.0, 0.04, 0], fov: 44, driftAz: -6, driftEl: 0.8, dolly: -0.1, under: true },
+  xray_side: { az: 93, el: 4, dist: 8, target: [-0.8, 0.2, 0], fov: 36, driftAz: -1.5, driftEl: 0.2, dolly: -0.05, panX: 0.8 },
+  finale_crane: { az: 50, el: 24, dist: 13.5, target: [0.2, 0.45, 0], fov: 40, driftAz: 12, driftEl: -1, dolly: -0.08 },
 };
 
 export interface CameraState {
@@ -111,6 +130,9 @@ export const getCameraState = (episode: Episode, frame: number, fps: number): Ca
   const cur = paramsAt(ctx.beat, ctx.local, ctx.length, fps);
   let p = cur;
   let shiftY = shiftFor(ctx.beat);
+  let shake = cur.shake ?? 0;
+  // Glass-floor shots may go below the floor plane (also while diving in / climbing out).
+  let minY = cur.under ? -60 : 0.06;
 
   if (ctx.prev) {
     const prevLen = Math.max(1, ctx.prev.endFrame - ctx.prev.startFrame);
@@ -126,16 +148,20 @@ export const getCameraState = (episode: Episode, frame: number, fps: number): Ca
       target: [0, 1, 2].map((i) => lerp(from.target[i], cur.target[i], k)) as [number, number, number],
     };
     shiftY = lerp(shiftFor(ctx.prev), shiftY, k);
+    shake = lerp(from.shake ?? 0, cur.shake ?? 0, k);
+    if (from.under && k < 0.999) minY = -60;
   }
 
   // Subtle handheld float so even the hold frames breathe.
   const t = frame / fps;
-  const az = (p.az + Math.sin(t * 0.9) * 0.35 + Math.sin(t * 2.3) * 0.12) * DEG;
-  const el = (p.el + Math.sin(t * 1.3 + 1.1) * 0.25) * DEG;
+  const jx = shake * (Math.sin(t * 23.0) * 0.6 + Math.sin(t * 37.0 + 1.3) * 0.4);
+  const jy = shake * (Math.sin(t * 29.0 + 0.7) * 0.6 + Math.sin(t * 17.0 + 2.1) * 0.4);
+  const az = (p.az + Math.sin(t * 0.9) * 0.35 + Math.sin(t * 2.3) * 0.12 + jx) * DEG;
+  const el = (p.el + Math.sin(t * 1.3 + 1.1) * 0.25 + jy) * DEG;
   const [tx, ty, tz] = p.target;
   const position: [number, number, number] = [
     tx + p.dist * Math.cos(el) * Math.cos(az),
-    Math.max(0.06, ty + p.dist * Math.sin(el)),
+    Math.max(minY, ty + p.dist * Math.sin(el)),
     tz + p.dist * Math.cos(el) * Math.sin(az),
   ];
   return { position, target: p.target, fov: p.fov, shiftY, roll: p.roll ?? 0 };

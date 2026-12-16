@@ -10,12 +10,16 @@ import { makeGridTexture } from "./textures";
  * theme-coloured technical grid that scrolls with the wheels, a shadow catcher, and a
  * procedural RoomEnvironment for clean reflections. `theme` is the blended light/carbon set.
  */
-export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; distance: number; camDist?: number }> = ({
-  theme,
-  themeMix,
-  distance,
-  camDist = 12,
-}) => {
+export const StudioBackdrop: React.FC<{
+  theme: ThemeColors;
+  themeMix: number;
+  distance: number;
+  camDist?: number;
+  camY?: number;
+}> = ({ theme, themeMix, distance, camDist = 12, camY = 1 }) => {
+  // Below the floor plane the studio floor reads as glass: its grid is drawn over the car's
+  // underside and a soft fill light comes up from below.
+  const under = Math.min(1, Math.max(0, (0.02 - camY) / 0.3));
   const { gl, scene } = useThree();
 
   const envMap = useMemo(() => {
@@ -39,6 +43,7 @@ export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; di
         transparent: true,
         depthWrite: false,
         toneMapped: false,
+        side: THREE.DoubleSide,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [grid],
@@ -56,14 +61,14 @@ export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; di
     scene.environment = envMap;
     scene.environmentIntensity = theme.envIntensity;
     gridMat.color.set(theme.grid);
-    gridMat.opacity = 0.55 + 0.25 * themeMix;
+    gridMat.opacity = (0.55 + 0.25 * themeMix) * (1 - 0.45 * under);
     grid.offset.set(distance % 1, 0);
     shadowMat.opacity = theme.shadowOpacity;
-  }, [scene, envMap, theme, themeMix, distance, camDist, grid, gridMat, shadowMat]);
+  }, [scene, envMap, theme, themeMix, distance, camDist, grid, gridMat, shadowMat, under]);
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={gridMat} renderOrder={-1}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={gridMat} renderOrder={under > 0.5 ? 20 : -1}>
         <planeGeometry args={[160, 160]} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} material={shadowMat} receiveShadow>
@@ -89,6 +94,7 @@ export const StudioBackdrop: React.FC<{ theme: ThemeColors; themeMix: number; di
       />
       <directionalLight position={[-7, 4.5, -4]} intensity={1.0 + themeMix * 1.4} color="#DDE8FF" />
       <directionalLight position={[6, 2, -6]} intensity={0.5 + themeMix * 0.6} color="#FFFFFF" />
+      <directionalLight position={[1.5, -7, 3]} intensity={under * (2.4 - themeMix * 0.4)} color="#EAF2FF" />
     </group>
   );
 };

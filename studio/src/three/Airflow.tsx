@@ -55,22 +55,45 @@ const wingStream = (z: number, phase: number): StreamDef => ({
   ],
 });
 
-const floorStream = (z: number, phase: number): StreamDef => ({
-  color: "red",
-  phase,
-  closed: [
-    [5.2, 0.05, z],
-    [3.2, 0.045, z],
-    [1.6, 0.04, z],
-    [0.5, 0.032, z],
-    [-0.8, 0.032, z],
-    [-1.45, 0.04, z],
-    [-1.9, 0.12, z],
-    [-2.4, 0.3, z],
-    [-3.2, 0.5, z],
-    [-6.5, 0.75, z],
-  ],
-});
+// Keel streams pass under the plank; tunnel streams climb into the Venturi inlet, squeeze
+// through the throat and rise out of the diffuser (lib/floorSpec.ts).
+const floorStream = (z: number, phase: number): StreamDef =>
+  Math.abs(z) < 0.3
+    ? {
+        color: "red",
+        phase,
+        closed: [
+          [5.2, 0.05, z],
+          [3.2, 0.045, z],
+          [1.6, 0.032, z],
+          [0.5, 0.026, z],
+          [-0.8, 0.026, z],
+          [-1.45, 0.03, z],
+          [-1.9, 0.1, z],
+          [-2.4, 0.24, z],
+          [-3.2, 0.45, z],
+          [-6.5, 0.72, z],
+        ],
+      }
+    : {
+        color: "red",
+        phase,
+        closed: [
+          [5.2, 0.05, z],
+          [3.2, 0.045, z],
+          [2.2, 0.05, z * 0.95],
+          [1.6, 0.1, z * 0.9],
+          [1.2, 0.125, z * 0.88],
+          [0.6, 0.085, z * 0.95],
+          [0.0, 0.064, z],
+          [-0.7, 0.071, z],
+          [-1.3, 0.1, z * 0.92],
+          [-1.9, 0.15, z * 0.72],
+          [-2.4, 0.2, z * 0.62],
+          [-3.2, 0.42, z * 0.6],
+          [-6.5, 0.72, z * 0.6],
+        ],
+      };
 
 const sideStream = (s: number, phase: number): StreamDef => ({
   color: "cyan",
@@ -101,8 +124,8 @@ const STREAMS: StreamDef[] = [
   wingStream(-0.74, 0.88),
   floorStream(0.16, 0.2),
   floorStream(-0.16, 0.7),
-  floorStream(0.48, 0.45),
-  floorStream(-0.48, 0.95),
+  floorStream(0.47, 0.45),
+  floorStream(-0.47, 0.95),
   sideStream(1, 0.27),
   sideStream(-1, 0.77),
 ];
@@ -122,13 +145,29 @@ export interface AirflowProps {
   time: number; // seconds (speed-scaled)
   drsOpen: number; // 0..1
   themeMix: number; // 0 light .. 1 carbon
+  floorDy?: number; // body offset (ride height / porpoising): the underfloor streams follow the floor
+  floorFlat?: number; // 0..1 flatter 2026 floor: tunnel streams run lower
 }
 
-export const Airflow: React.FC<AirflowProps> = ({ opacity, time, drsOpen, themeMix }) => {
+export const Airflow: React.FC<AirflowProps> = ({ opacity, time, drsOpen, themeMix, floorDy = 0, floorFlat = 0 }) => {
   const drsKey = Math.round(drsOpen * 40) / 40;
+  const dyKey = Math.round(floorDy * 400) / 400;
+  const flatKey = Math.round(floorFlat * 20) / 20;
   const curves = useMemo(
-    () => STREAMS.map((s) => new THREE.CatmullRomCurve3(blendPts(s.closed, s.open, drsKey), false, "centripetal")),
-    [drsKey],
+    () =>
+      STREAMS.map((s) => {
+        let pts = blendPts(s.closed, s.open, drsKey);
+        if (s.color === "red") {
+          // Under the floor (x -2.4 .. 1.6) the stream rides with the body and the tunnel depth.
+          pts = pts.map((p) => {
+            const w = Math.min(1, Math.max(0, Math.min((1.9 - p.x) / 0.6, (p.x + 2.9) / 0.6)));
+            const lift = Math.max(0, p.y - 0.05) * (1 - (1 - 0.35) * flatKey * w);
+            return new THREE.Vector3(p.x, (p.y > 0.05 ? 0.05 + lift : p.y) + dyKey * w, p.z);
+          });
+        }
+        return new THREE.CatmullRomCurve3(pts, false, "centripetal");
+      }),
+    [drsKey, dyKey, flatKey],
   );
   const lineGeos = useMemo(() => curves.map((c) => new THREE.TubeGeometry(c, 180, 0.0055, 5, false)), [curves]);
 

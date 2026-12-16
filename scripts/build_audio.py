@@ -17,7 +17,15 @@ under the voiceover:
   * chime   LED light panel switching (lightPanel): two-tone alert for VSC/SC, rising for green
   * holo    hologram ghost car materialising / dissolving (ghostCar, ghostOutSec)
   * spool   speed changes on screen (speedFrom -> speed): engine winding down or launching
-  * warn    VSC delta going negative (ghostX crossing behind, or vscDelta crossing zero)
+  * warn    VSC delta going negative (ghostX crossing behind, or vscDelta crossing zero), the
+            underfloor flow stalling (stall) and the plank warning (plankWarn)
+  * suck    ground-effect suction: low-pressure field / downforce arrows switching on, or the
+            car dropping >= 15 mm (rideHeight)
+  * xray    bodywork turning into a hologram and back (xray)
+  * thump   porpoising: the plank slamming into the track (porpoiseSec / porpoise)
+  * sparks  titanium-skid crackle on every porpoise contact and through `sparks` showers
+  * sputter stalled underfloor flow choking (stall)
+  * servo   the floor flattening to the 2026 shape (floorFlat)
   * music   optional bed (audio/music_bed.mp3 or --music), levelled against the voice
             (--music-db, default -9 dB) and ducked a further --music-duck-db under speech
 
@@ -274,6 +282,82 @@ def spool(f0: float, f1: float, dur: float = 1.1) -> np.ndarray:
     return pan_stereo(mono, 0.0)
 
 
+def thump(dur: float = 0.34) -> np.ndarray:
+    """Plank slamming into the track: a deep body thud with a hard scrape transient."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 62 * (0.62 ** np.clip(t / dur, 0, 1))
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.09)
+    click = svf_bandpass(RNG.standard_normal(n), np.full(n, 2600.0), q=0.9) * np.exp(-t / 0.012)
+    scrape = svf_bandpass(RNG.standard_normal(n), np.full(n, 5200.0), q=1.2) * np.exp(-t / 0.07) * 0.35
+    mono = body + 0.45 * click + scrape
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def crackle(dur: float, density: float = 260.0, bursty: bool = False, seed: int = 0) -> np.ndarray:
+    """Spark crackle: a shower of tiny bright clicks over a metallic hiss (titanium on asphalt)."""
+    rng = np.random.default_rng(1234 + seed)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    k = int(density * dur)
+    for at in rng.uniform(0, dur, k):
+        if bursty and rng.uniform() > 0.25 + 0.75 * max(0.0, np.sin(at * 9.1) * np.sin(at * 3.7 + 1.3)):
+            continue
+        i = int(at * SR)
+        m = min(n - i, int(0.006 * SR))
+        out[i : i + m] += rng.uniform(0.3, 1.0) * rng.standard_normal(m) * np.exp(-np.arange(m) / (0.0012 * SR))
+    hiss = svf_bandpass(rng.standard_normal(n), np.full(n, 6500.0), q=0.7) * 0.18
+    b, a = signal.butter(2, 1800 / (SR / 2), "high")
+    mono = signal.lfilter(b, a, out) + hiss
+    env = np.clip(t / 0.01, 0, 1) * np.clip((dur - t) / min(0.25, dur / 2), 0, 1)
+    mono *= env
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def suck(dur: float = 0.6) -> np.ndarray:
+    """Suction: an inhaling noise rise that lands on a soft low 'whump' (car pulled down)."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    u = np.clip(t / dur, 0, 1)
+    rise = svf_bandpass(RNG.standard_normal(n), 2400 * (0.25 ** u), q=1.6) * u ** 2.2
+    hit_t = np.clip(t - dur * 0.82, 0, None)
+    whump = np.sin(2 * np.pi * 48 * hit_t) * np.exp(-hit_t / 0.08) * (t >= dur * 0.82)
+    mono = rise / (np.max(np.abs(rise)) + 1e-9) * 0.7 + whump
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def sputter(dur: float = 0.7) -> np.ndarray:
+    """Choking airflow: low turbulent noise chopped into irregular gusts."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = svf_bandpass(RNG.standard_normal(n), np.full(n, 260.0), q=0.8)
+    chop = (np.sin(2 * np.pi * 13 * t) + 0.6 * np.sin(2 * np.pi * 21 * t + 1.0)) > 0.2
+    env = np.clip(t / 0.03, 0, 1) * np.exp(-t / (dur * 0.6))
+    mono = noise * chop * env
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def porpoise_contacts(b: dict, length_sec: float) -> list[float]:
+    """Beat-local seconds the plank hits the track (mirrors porpoiseContacts in lib/timeline.ts)."""
+    if b.get("porpoiseSec"):
+        return list(b["porpoiseSec"])
+    if not b.get("porpoise"):
+        return []
+    start = b.get("porpoiseDelaySec", 0.12)
+    period = b.get("porpoisePeriodSec", 0.42)
+    out = []
+    k = 0
+    while start + k * period <= length_sec - 0.12:
+        out.append(start + k * period)
+        k += 1
+    return out
+
+
 def card_rise(dur: float = 0.42) -> np.ndarray:
     n = int(dur * SR)
     t = np.arange(n) / SR
@@ -467,6 +551,57 @@ def main() -> int:
             cross = u[np.argmax(vd[0] + (vd[1] - vd[0]) * k < 0)]
             at = beat_t0 + s0 + (s1 - s0) * float(cross)
             place(sfx, beeps([1568.0, 1568.0], step=0.12, tone=0.07), at, -21 + g)
+            events.append((at, "warn"))
+
+        # Ground effect (episode 6+), mirroring getGroundState in lib/timeline.ts.
+        def from_flag(key: str, from_key: str) -> bool:
+            if from_key in b:
+                return bool(b[from_key])
+            return bool(prev.get(key)) if prev is not None else bool(b.get(key))
+
+        length = (t["endFrame"] - t["startFrame"]) / fps
+        sucks = []
+        if b.get("pressureMap") and not from_flag("pressureMap", "pressureMapFrom"):
+            sucks.append(b.get("pressureDelaySec", 0.15))
+        if b.get("downforceArrows") and not from_flag("downforceArrows", "downforceArrowsFrom"):
+            sucks.append(b.get("arrowsDelaySec", 0.15))
+        ride_from = b.get("rideHeightFrom", prev.get("rideHeight", 50) if prev else b.get("rideHeight", 50))
+        if ride_from - b.get("rideHeight", 50) >= 15:
+            sucks.append(b.get("rideDelaySec", 0.1))
+        last = -9.0
+        for at_local in sorted(sucks):
+            if at_local - last < 0.3:
+                continue
+            last = at_local
+            at = beat_t0 + at_local - 0.48  # the whump lands on the moment
+            place(sfx, suck(), at, -17 + g)
+            events.append((at + 0.48, "suck"))
+        if bool(b.get("xray")) != from_flag("xray", "xrayFrom"):
+            at = beat_t0 + b.get("xrayDelaySec", 0.15)
+            place(sfx, holo_sweep(0.7, rising=bool(b.get("xray"))), at, -19 + g)
+            events.append((at, "xray"))
+        if b.get("stall") and not from_flag("stall", "stallFrom"):
+            at = beat_t0 + b.get("stallDelaySec", 0.1)
+            place(sfx, sputter(), at, -18 + g)
+            place(sfx, beeps([1568.0, 1175.0], step=0.12, tone=0.07), at + 0.05, -21 + g)
+            events.append((at, "sputter"))
+            events.append((at + 0.05, "warn"))
+        contacts = porpoise_contacts(b, length)
+        for k, c in enumerate(contacts):
+            at = beat_t0 + c
+            place(sfx, thump(), at, -15 + g)
+            place(sfx, crackle(0.45, density=420, seed=i * 50 + k), at, -21 + g)
+            events.append((at, "thump"))
+        if b.get("sparks"):
+            place(sfx, crackle(length, density=520, bursty=True, seed=900 + i), beat_t0 + 0.04, -22 + g)
+            events.append((beat_t0 + 0.04, "sparks"))
+        if b.get("floorFlat") and not from_flag("floorFlat", "floorFlatFrom"):
+            at = beat_t0 + b.get("floorFlatDelaySec", 0.2)
+            place(sfx, spool(340.0, 150.0, 0.9), at, -24 + g)
+            events.append((at, "servo"))
+        if b.get("plankWarn"):
+            at = beat_t0 + b.get("plankWarnDelaySec", 0.2)
+            place(sfx, beeps([1568.0, 1568.0, 1568.0], step=0.11, tone=0.06), at, -21 + g)
             events.append((at, "warn"))
 
     gain = duck_curve(vo_bus.mean(axis=1), args.duck_db)[:, None]

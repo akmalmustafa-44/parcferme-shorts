@@ -68,6 +68,8 @@ export interface HologramLook {
   time: number;
   /** 0 carbon studio .. 1 light studio. */
   light: number;
+  /** Opacity multiplier (the X-ray bodywork stays faint so the floor reads through it). */
+  fade?: number;
 }
 
 export const updateHologram = (mat: THREE.ShaderMaterial, look: HologramLook) => {
@@ -76,7 +78,7 @@ export const updateHologram = (mat: THREE.ShaderMaterial, look: HologramLook) =>
   u.uTime.value = look.time;
   u.uEdgeX.value = look.originX - 2.8 + 6.3 * Math.min(1, Math.max(0, look.reveal));
   u.uLight.value = look.light;
-  u.uOpacity.value = 0.25 + 0.75 * Math.min(1, look.reveal * 1.5);
+  u.uOpacity.value = (0.25 + 0.75 * Math.min(1, look.reveal * 1.5)) * (look.fade ?? 1);
   const blending = look.light > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
   if (mat.blending !== blending) mat.blending = blending;
 };

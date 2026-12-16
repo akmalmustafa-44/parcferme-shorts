@@ -2,143 +2,143 @@
   "fps": 60,
   "source": "segments",
   "voOffsetSec": 0.1,
-  "totalSec": 51.344,
-  "durationInFrames": 3081,
+  "totalSec": 51.27,
+  "durationInFrames": 3076,
   "beats": [
     {
       "id": 1,
       "start": 0.0,
-      "end": 2.17,
+      "end": 3.104,
       "calloutSec": 0.55,
       "startFrame": 0,
-      "endFrame": 130,
+      "endFrame": 186,
       "calloutFrame": 33
     },
     {
       "id": 2,
-      "start": 2.17,
-      "end": 5.072,
-      "calloutSec": 2.52,
-      "startFrame": 130,
-      "endFrame": 304,
-      "calloutFrame": 151
+      "start": 3.104,
+      "end": 6.513,
+      "calloutSec": 3.454,
+      "startFrame": 186,
+      "endFrame": 391,
+      "calloutFrame": 207
     },
     {
       "id": 3,
-      "start": 5.072,
-      "end": 9.189,
-      "calloutSec": 5.422,
-      "startFrame": 304,
-      "endFrame": 551,
-      "calloutFrame": 325
+      "start": 6.513,
+      "end": 10.217,
+      "calloutSec": 6.863,
+      "startFrame": 391,
+      "endFrame": 613,
+      "calloutFrame": 412
     },
     {
       "id": 4,
-      "start": 9.189,
-      "end": 12.939,
-      "calloutSec": 9.539,
-      "startFrame": 551,
-      "endFrame": 776,
-      "calloutFrame": 572
+      "start": 10.217,
+      "end": 12.288,
+      "calloutSec": 10.567,
+      "startFrame": 613,
+      "endFrame": 737,
+      "calloutFrame": 634
     },
     {
       "id": 5,
-      "start": 12.939,
-      "end": 16.288,
-      "calloutSec": 13.289,
-      "startFrame": 776,
-      "endFrame": 977,
-      "calloutFrame": 797
+      "start": 12.288,
+      "end": 15.009,
+      "calloutSec": 12.638,
+      "startFrame": 737,
+      "endFrame": 901,
+      "calloutFrame": 758
     },
     {
       "id": 6,
-      "start": 16.288,
-      "end": 19.181,
-      "calloutSec": 16.638,
-      "startFrame": 977,
-      "endFrame": 1151,
-      "calloutFrame": 998
+      "start": 15.009,
+      "end": 17.975,
+      "calloutSec": 15.359,
+      "startFrame": 901,
+      "endFrame": 1078,
+      "calloutFrame": 922
     },
     {
       "id": 7,
-      "start": 19.181,
-      "end": 22.874,
-      "calloutSec": 19.531,
-      "startFrame": 1151,
-      "endFrame": 1372,
-      "calloutFrame": 1172
+      "start": 17.975,
+      "end": 20.924,
+      "calloutSec": 18.325,
+      "startFrame": 1078,
+      "endFrame": 1255,
+      "calloutFrame": 1100
     },
     {
       "id": 8,
-      "start": 22.874,
-      "end": 25.928,
-      "calloutSec": 23.224,
-      "startFrame": 1372,
-      "endFrame": 1556,
-      "calloutFrame": 1393
+      "start": 20.924,
+      "end": 24.173,
+      "calloutSec": 21.274,
+      "startFrame": 1255,
+      "endFrame": 1450,
+      "calloutFrame": 1276
     },
     {
       "id": 9,
-      "start": 25.928,
-      "end": 29.133,
-      "calloutSec": 26.278,
-      "startFrame": 1556,
-      "endFrame": 1748,
-      "calloutFrame": 1577
+      "start": 24.173,
+      "end": 27.868,
+      "calloutSec": 24.523,
+      "startFrame": 1450,
+      "endFrame": 1672,
+      "calloutFrame": 1471
     },
     {
       "id": 10,
-      "start": 29.133,
-      "end": 32.489,
-      "calloutSec": 29.483,
-      "startFrame": 1748,
-      "endFrame": 1949,
-      "calloutFrame": 1769
+      "start": 27.868,
+      "end": 32.077,
+      "calloutSec": 28.218,
+      "startFrame": 1672,
+      "endFrame": 1925,
+      "calloutFrame": 1693
     },
     {
       "id": 11,
-      "start": 32.489,
-      "end": 35.123,
-      "calloutSec": 32.839,
-      "startFrame": 1949,
-      "endFrame": 2107,
-      "calloutFrame": 1970
+      "start": 32.077,
+      "end": 36.325,
+      "calloutSec": 32.427,
+      "startFrame": 1925,
+      "endFrame": 2180,
+      "calloutFrame": 1946
     },
     {
       "id": 12,
-      "start": 35.123,
-      "end": 38.672,
-      "calloutSec": 35.473,
-      "startFrame": 2107,
-      "endFrame": 2320,
-      "calloutFrame": 2128
+      "start": 36.325,
+      "end": 39.272,
+      "calloutSec": 36.675,
+      "startFrame": 2180,
+      "endFrame": 2356,
+      "calloutFrame": 2201
     },
     {
       "id": 13,
-      "start": 38.672,
-      "end": 41.736,
-      "calloutSec": 39.022,
-      "startFrame": 2320,
-      "endFrame": 2504,
-      "calloutFrame": 2341
+      "start": 39.272,
+      "end": 42.268,
+      "calloutSec": 39.622,
+      "startFrame": 2356,
+      "endFrame": 2536,
+      "calloutFrame": 2377
     },
     {
       "id": 14,
-      "start": 41.736,
-      "end": 45.957,
-      "calloutSec": 42.086,
-      "startFrame": 2504,
-      "endFrame": 2757,
-      "calloutFrame": 2525
+      "start": 42.268,
+      "end": 46.273,
+      "calloutSec": 42.618,
+      "startFrame": 2536,
+      "endFrame": 2776,
+      "calloutFrame": 2557
     },
     {
       "id": 15,
-      "start": 45.957,
-      "end": 51.344,
-      "calloutSec": 46.307,
-      "startFrame": 2757,
-      "endFrame": 3081,
-      "calloutFrame": 2778
+      "start": 46.273,
+      "end": 51.27,
+      "calloutSec": 46.623,
+      "startFrame": 2776,
+      "endFrame": 3076,
+      "calloutFrame": 2797
     }
   ]
 }

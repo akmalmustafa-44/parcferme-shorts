@@ -11,8 +11,11 @@ import {
   tireGeometry,
   type Section,
 } from "./geometry";
+import { makeTunnelGlowMaterial, updateTunnelGlow, type TunnelLook } from "./GroundFx";
 import { makeHologramMaterial, updateHologram, type HologramLook } from "./hologram";
 import { makeContactShadowTexture, makeRadialTexture, makeWordmarkTexture } from "./textures";
+import { buildFenceGeometry, buildFloorGeometry, buildTunnelGlowGeometry } from "./underbody";
+import { FLOOR } from "../lib/floorSpec";
 
 /**
  * Procedural modern Formula 1 car (+X forward, metres). Every animated part is driven by
@@ -34,6 +37,20 @@ export interface F1Car3DProps {
   liveryColor?: string;
   /** Render as a see-through hologram (the VSC "ghost" car) instead of painted carbon. */
   hologram?: HologramLook;
+  /** Body (everything but the wheels) offset in metres: ride height / porpoising. */
+  bodyY?: number;
+  /** Body pitch in radians (+ = nose up). */
+  bodyPitch?: number;
+  /** 0 = 2022-25 Venturi floor .. 1 = flatter 2026 floor (morph). */
+  floorFlat?: number;
+  /** 0..1 the plank glows red (worn too thin). */
+  plankWarn?: number;
+  /** X-ray: keep the painted parts only where x > clipX (the hologram twin draws the rest). */
+  clipX?: number | null;
+  /** Skip the floor, plank and tunnels (the X-ray hologram twin). */
+  hideUnderbody?: boolean;
+  /** Glowing flow inside the Venturi tunnels. */
+  tunnel?: TunnelLook;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -105,27 +122,13 @@ const buildStatic = () => {
     materialOf: (th, x) => (x > 0.815 ? DARK : th <= 1.05 * Math.PI ? PAINT : CARBON),
   });
 
-  // Floor (top view outline in X/Z, extruded downwards).
-  const half: [number, number][] = [
-    [1.42, 0.3],
-    [1.36, 0.56],
-    [1.05, 0.79],
-    [0.6, 0.87],
-    [-0.4, 0.87],
-    [-1.0, 0.8],
-    [-1.36, 0.64],
-    [-1.47, 0.52],
-  ];
-  const outline: [number, number][] = [...half, ...half.slice().reverse().map(([x, z]) => [x, -z] as [number, number])];
-  const floorShape = polygonShape(outline);
-  const floor = new THREE.ExtrudeGeometry(floorShape, { depth: 0.022, bevelEnabled: false });
-  floor.rotateX(Math.PI / 2); // shape Y -> world Z, extrusion -> world -Y
-  floor.translate(0, 0.072, 0);
-  floor.computeVertexNormals();
-
-  // Diffuser: ramp + fences/strakes.
-  const diffFence = extrudeZ(polygonShape([[-1.42, 0.05], [-2.34, 0.05], [-2.34, 0.35], [-1.42, 0.075]]), -0.006, 0.006);
-  const diffRamp = new THREE.BoxGeometry(0.97, 0.014, 1.0);
+  // Ground-effect underbody (three/underbody.ts): Venturi floor, fences, tunnel-flow strip.
+  const floor = buildFloorGeometry();
+  const fences = buildFenceGeometry();
+  const tunnelGlow = buildTunnelGlowGeometry();
+  const plank = new THREE.BoxGeometry(FLOOR.plank.x1 - FLOOR.plank.x0, FLOOR.plank.thick, FLOOR.plank.halfZ * 2);
+  plank.translate((FLOOR.plank.x1 + FLOOR.plank.x0) / 2, FLOOR.bottomY - FLOOR.plank.thick / 2, 0);
+  const skid = new THREE.BoxGeometry(0.13, 0.004, 0.055);
 
   // Front wing.
   const fw = CAR.frontWing;
@@ -247,8 +250,10 @@ const buildStatic = () => {
     airbox,
     sidepod,
     floor,
-    diffFence,
-    diffRamp,
+    fences,
+    tunnelGlow,
+    plank,
+    skid,
     fwMain,
     fwFlaps,
     fwEndplate,
@@ -397,6 +402,24 @@ const useMaterials = (liveryColor: string) =>
         clearcoatRoughness: 0.12,
       }),
       dark: new THREE.MeshStandardMaterial({ color: "#050607", roughness: 0.95 }),
+      underbody: new THREE.MeshPhysicalMaterial({
+        color: "#1B1E25",
+        emissive: new THREE.Color("#2C3E52"),
+        emissiveIntensity: 0,
+        roughness: 0.42,
+        metalness: 0.25,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.2,
+        side: THREE.DoubleSide,
+      }),
+      plank: new THREE.MeshStandardMaterial({
+        color: "#A8875A",
+        roughness: 0.72,
+        metalness: 0,
+        emissive: new THREE.Color("#FF2A1F"),
+        emissiveIntensity: 0,
+      }),
+      skid: new THREE.MeshStandardMaterial({ color: "#C9CED6", roughness: 0.28, metalness: 0.92 }),
       halo: new THREE.MeshStandardMaterial({ color: "#121419", roughness: 0.38, metalness: 0.5 }),
       rubber: new THREE.MeshStandardMaterial({ color: "#1C1C1F", roughness: 0.86, metalness: 0 }),
       rim: new THREE.MeshStandardMaterial({ color: "#2D3139", roughness: 0.3, metalness: 0.85, side: THREE.DoubleSide }),
@@ -454,6 +477,13 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
   contactShadowOpacity = 0.6,
   liveryColor = BRAND.livery,
   hologram,
+  bodyY = 0,
+  bodyPitch = 0,
+  floorFlat = 0,
+  plankWarn = 0,
+  clipX = null,
+  hideUnderbody = false,
+  tunnel,
 }) => {
   const S = getStatic();
   const base = useMaterials(liveryColor);
@@ -467,6 +497,40 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
     return Object.fromEntries(Object.keys(base).map((k) => [k, skip.has(k) ? hidden : holo])) as unknown as typeof base;
   }, [base, holo]);
   const root = useRef<THREE.Group>(null);
+  const floorRef = useRef<THREE.Mesh>(null);
+  const fenceRef = useRef<THREE.Mesh>(null);
+  const glowMat = useMemo(() => (tunnel ? makeTunnelGlowMaterial() : null), [!!tunnel]);
+  const clipPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(1, 0, 0), 0), []);
+
+  // Flatter 2026 floor: one morph target on the floor and its fences.
+  useLayoutEffect(() => {
+    for (const m of [floorRef.current, fenceRef.current]) {
+      if (!m) continue;
+      if (!m.morphTargetInfluences) m.updateMorphTargets();
+      if (m.morphTargetInfluences) m.morphTargetInfluences[0] = floorFlat;
+    }
+  }, [floorFlat, hideUnderbody]);
+
+  // X-ray: painted parts are clipped away behind the sweep; the underbody stays solid.
+  useLayoutEffect(() => {
+    const on = clipX != null;
+    clipPlane.constant = -(clipX ?? 0);
+    const keep = new Set<THREE.Material>([base.underbody, base.plank, base.skid, base.contactShadow, base.tireBlob]);
+    for (const m of Object.values(base) as THREE.Material[]) {
+      if (keep.has(m)) continue;
+      const has = (m.clippingPlanes?.length ?? 0) > 0;
+      if (has !== on) {
+        m.clippingPlanes = on ? [clipPlane] : null;
+        m.needsUpdate = true;
+      }
+    }
+  }, [base, clipX, clipPlane]);
+
+  useLayoutEffect(() => {
+    base.plank.emissiveIntensity = plankWarn * 1.6;
+    base.underbody.emissiveIntensity = (tunnel?.xray ?? 0) * 0.9;
+    if (glowMat && tunnel) updateTunnelGlow(glowMat, { ...tunnel, depth: 1 - (1 - FLOOR.FLAT_DEPTH) * floorFlat });
+  }, [base, plankWarn, glowMat, tunnel, floorFlat]);
 
   // Per-frame material state.
   useLayoutEffect(() => {
@@ -528,8 +592,6 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
       ))}
       <mesh geometry={S.fwEndplate} material={mats.paint} />
       <mesh geometry={S.rwEndplate} material={mats.paint} />
-      <mesh geometry={S.diffFence} material={mats.carbon} position={[0, 0, 0.5]} />
-      <mesh geometry={S.diffFence} material={mats.carbon} position={[0, 0, 0.22]} />
       {/* Suspension */}
       {FRONT_SUSPENSION.map(([a, b], i) => (
         <Strut key={`f${i}`} a={a} b={b} r={0.0145} geo={S.unitCyl} mat={mats.carbon} />
@@ -538,6 +600,20 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
         <Strut key={`r${i}`} a={a} b={b} r={0.0145} geo={S.unitCyl} mat={mats.carbon} />
       ))}
       <Strut a={[-1.8, 0.36, 0.12]} b={[-1.8, 0.36, 0.6]} r={0.024} geo={S.unitCyl} mat={mats.rim} />
+      {/* Wordmark decal on the fin */}
+      <mesh
+        material={mats.wordmark}
+        position={[-1.25, 0.905, 0.0075]}
+        rotation={[0, 0, 0.03]}
+        scale={[mirror ? -1 : 1, 1, 1]}
+      >
+        <planeGeometry args={[0.78, 0.078]} />
+      </mesh>
+    </group>
+  );
+
+  const wheelParts = (mirror: boolean) => (
+    <group scale={[1, 1, mirror ? -1 : 1]} key={mirror ? "WL" : "WR"}>
       <mesh material={mats.carbon} position={[CAR.frontAxleX, CAR.rideY, 0.66]}>
         <boxGeometry args={[0.09, 0.38, 0.05]} />
       </mesh>
@@ -567,15 +643,6 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
           mats={mats}
         />
       </group>
-      {/* Wordmark decal on the fin */}
-      <mesh
-        material={mats.wordmark}
-        position={[-1.25, 0.905, 0.0075]}
-        rotation={[0, 0, 0.03]}
-        scale={[mirror ? -1 : 1, 1, 1]}
-      >
-        <planeGeometry args={[0.78, 0.078]} />
-      </mesh>
       {/* Tyre contact blobs */}
       <mesh material={mats.tireBlob} rotation={[-Math.PI / 2, 0, 0]} position={[CAR.frontAxleX, 0.003, CAR.frontTrackZ]}>
         <planeGeometry args={[0.95, 0.55]} />
@@ -592,6 +659,10 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
       <mesh material={mats.contactShadow} rotation={[-Math.PI / 2, 0, 0]} position={[0.1, 0.002, 0]}>
         <planeGeometry args={[6.6, 2.6]} />
       </mesh>
+      {wheelParts(false)}
+      {wheelParts(true)}
+
+      <group position={[0, bodyY, 0]} rotation={[0, 0, bodyPitch]}>
 
       {/* Survival cell, nose and engine cover */}
       <mesh geometry={S.tub} material={bodyMats} />
@@ -613,9 +684,27 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
       <mesh geometry={S.haloRing} material={mats.halo} />
       <mesh geometry={S.haloPillar} material={mats.halo} />
 
-      {/* Floor, plank & diffuser */}
-      <mesh geometry={S.floor} material={mats.carbon} />
-      <mesh geometry={S.diffRamp} material={mats.carbon} position={[-1.88, 0.2, 0]} rotation={[0, 0, -0.29]} />
+      {/* Ground-effect floor: Venturi tunnels + diffuser, fences, plank with titanium skids */}
+      {hideUnderbody ? null : (
+        <>
+          <mesh ref={floorRef} geometry={S.floor} material={mats.underbody} />
+          <mesh ref={fenceRef} geometry={S.fences} material={mats.underbody} />
+          <mesh geometry={S.plank} material={mats.plank} />
+          {FLOOR.skidsX.flatMap((x) =>
+            [-1, 1].map((sgn) => (
+              <mesh
+                key={`skid${x}${sgn}`}
+                geometry={S.skid}
+                material={mats.skid}
+                position={[x, FLOOR.bottomY - FLOOR.plank.thick - 0.0015, sgn * FLOOR.skidHalfZ]}
+              />
+            )),
+          )}
+          {glowMat && tunnel && tunnel.opacity > 0.005 ? (
+            <mesh geometry={S.tunnelGlow} material={glowMat} renderOrder={tunnel.xray > 0.5 ? 9 : 3} />
+          ) : null}
+        </>
+      )}
 
       {/* Front wing main plane */}
       <mesh geometry={S.fwMain} material={mats.carbonGloss} position={[fw.leX, fw.y, 0]} rotation={[0, 0, -5 * DEG]} />
@@ -640,6 +729,7 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
 
       {sideParts(false)}
       {sideParts(true)}
+      </group>
     </group>
   );
 };

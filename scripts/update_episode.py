@@ -25,6 +25,11 @@ BEAT_FIELDS = [
     "vscDelta", "vscDeltaSec", "speedFrom", "speedDelaySec", "lightPanel", "lightPanelFrom", "panelDelaySec",
     "ghostCar", "ghostCarFrom", "ghostDelaySec", "ghostOutSec", "ghostX", "ghostXFrom", "ghostZ", "ghostMoveDelaySec",
     "packCars", "packGap", "packDelaySec", "showGaps",
+    "xray", "xrayFrom", "xrayDelaySec", "tunnelFlow", "tunnelFlowFrom", "tunnelDelaySec", "stall", "stallFrom",
+    "stallDelaySec", "pressureMap", "pressureMapFrom", "pressureDelaySec", "downforceArrows", "downforceArrowsFrom",
+    "arrowsDelaySec", "rideHeight", "rideHeightFrom", "rideDelaySec", "showRideGauge", "porpoise", "porpoiseSec",
+    "porpoiseDelaySec", "porpoisePeriodSec", "sparks", "floorFlat", "floorFlatFrom", "floorFlatDelaySec", "plankWarn",
+    "plankWarnDelaySec",
 ]
 REQUIRED = ["cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "captionWords"]
 CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_closeup", "wheel_tire_closeup",
@@ -36,7 +41,11 @@ CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_c
            # Episode 5+: race-situation angles (LED light panel, ghost lane, rivals ahead).
            "panel_hook", "chase_high", "nose_ground", "twin_lanes", "cockpit_shoulder", "lanes_top",
            "cockpit_shoulder_left", "tcam", "helicopter", "gap_tele", "rear_low_center", "sweep_low", "pack_front",
-           "panel_low", "finale_wide"}
+           "panel_low", "finale_wide",
+           # Episode 6+: ground-effect angles (floor level, glass floor from below, X-ray, diffuser, sparks).
+           "suck_hook", "under_glass", "xray_high", "tunnel_mouth", "ground_side_tele", "crane_high", "diffuser_low",
+           "ride_gauge", "under_rear", "porpoise_tele", "chase_bounce", "spark_rear_low", "plank_macro", "xray_side",
+           "finale_crane"}
 WHEEL_CAMERAS = {c for c in CAMERAS if c.startswith("wheel_")}
 COMPOUNDS = {"soft", "medium", "hard", "intermediate", "wet"}
 PANEL_MODES = {"vsc", "sc", "green", "yellow", "red", "off", None}
@@ -66,6 +75,11 @@ def validate(sb: dict) -> list[str]:
                 problems.append(f"beat {b.get('id')}: unknown {k} {b.get(k)!r}")
         if b.get("calloutTarget") == "ghost_car" and not (b.get("ghostCar") or b.get("ghostCarFrom")):
             problems.append(f"beat {b.get('id')}: ghost_car callout but no ghostCar in this beat")
+        ride = b.get("rideHeight")
+        if ride is not None and not 9 <= ride <= 80:
+            problems.append(f"beat {b.get('id')}: rideHeight {ride} mm outside 9-80 (plank is 10 mm thick)")
+        if (b.get("porpoise") or b.get("porpoiseSec")) and (ride or 50) > 20:
+            problems.append(f"beat {b.get('id')}: porpoising with rideHeight {ride or 50} mm: the plank won't hit the track")
         if b.get("cameraPreset") in WHEEL_CAMERAS and not b.get("heroWheel"):
             problems.append(f"beat {b.get('id')}: {b.get('cameraPreset')} frames the hero wheel; set heroWheel: true")
     for a, b in zip(beats, beats[1:]):

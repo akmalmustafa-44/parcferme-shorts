@@ -40,7 +40,23 @@ export type CameraPreset =
   | "sweep_low"
   | "pack_front"
   | "panel_low"
-  | "finale_wide";
+  | "finale_wide"
+  // Episode 6+: ground-effect angles (floor level, under a glass floor, X-ray, diffuser, sparks).
+  | "suck_hook"
+  | "under_glass"
+  | "xray_high"
+  | "tunnel_mouth"
+  | "ground_side_tele"
+  | "crane_high"
+  | "diffuser_low"
+  | "ride_gauge"
+  | "under_rear"
+  | "porpoise_tele"
+  | "chase_bounce"
+  | "spark_rear_low"
+  | "plank_macro"
+  | "xray_side"
+  | "finale_crane";
 
 export type TireCompound = "soft" | "medium" | "hard" | "intermediate" | "wet";
 
@@ -80,7 +96,15 @@ export type CalloutTarget =
   // Scene props (lib/trackSpec.ts).
   | "light_panel"
   | "ghost_car"
-  | "pack_gap";
+  | "pack_gap"
+  // Ground-effect underbody (lib/floorSpec.ts; follow the ride height).
+  | "venturi"
+  | "throat"
+  | "underfloor"
+  | "plank"
+  | "skid"
+  | "ride_height"
+  | "low_pressure";
 
 export type CaptionPosition = "top" | "bottom";
 
@@ -172,6 +196,47 @@ export interface Beat {
   packDelaySec?: number;
   /** Floor gap markers between the rival cars. */
   showGaps?: boolean;
+  /** X-ray: the bodywork turns into a hologram (scan sweep), the ground-effect floor stays solid. */
+  xray?: boolean;
+  xrayFrom?: boolean;
+  xrayDelaySec?: number;
+  /** Glowing airflow inside the Venturi tunnels (speeds up through the throat). */
+  tunnelFlow?: boolean;
+  tunnelFlowFrom?: boolean;
+  tunnelDelaySec?: number;
+  /** The underfloor flow chokes and stalls: tunnel flow turns red and breaks up, suction collapses. */
+  stall?: boolean;
+  stallFrom?: boolean;
+  stallDelaySec?: number;
+  /** Blue low-pressure field on the track under the floor. */
+  pressureMap?: boolean;
+  pressureMapFrom?: boolean;
+  pressureDelaySec?: number;
+  /** Downforce arrows pressing the car into the track (slam in from above). */
+  downforceArrows?: boolean;
+  downforceArrowsFrom?: boolean;
+  arrowsDelaySec?: number;
+  /** Floor-to-track gap in mm (default 50 = static); the body lowers / rises, wheels stay put. */
+  rideHeight?: number;
+  rideHeightFrom?: number;
+  rideDelaySec?: number;
+  /** Measuring bracket between the track and the floor edge (callout target ride_height). */
+  showRideGauge?: boolean;
+  /** Porpoising: the body hops and slams the plank into the track (sparks + thump each contact). */
+  porpoise?: boolean;
+  /** Beat-local seconds the plank hits the track (default: every porpoisePeriodSec from porpoiseDelaySec). */
+  porpoiseSec?: number[];
+  porpoiseDelaySec?: number;
+  porpoisePeriodSec?: number;
+  /** Continuous spark showers from the titanium skids (bursts also come with every porpoise contact). */
+  sparks?: boolean;
+  /** Flatter 2026 floor (the tunnels morph shallower on screen). */
+  floorFlat?: boolean;
+  floorFlatFrom?: boolean;
+  floorFlatDelaySec?: number;
+  /** Plank glows red (worn too thin). */
+  plankWarn?: boolean;
+  plankWarnDelaySec?: number;
   voLine?: string;
 }
 

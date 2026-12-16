@@ -1,97 +1,97 @@
 {
-  "sha1": "ee0301b231bf81a4953932fef8af8fa1407a9eb2",
+  "sha1": "ceb9937ed8f2ecbf5f8f4e94cbae0d1f50634e6c",
   "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc",
   "tempo": 1.0,
-  "pauses_removed_sec": 3.48,
+  "pauses_removed_sec": 2.44,
   "segments": [
     {
       "id": 1,
       "start": 0.0,
-      "end": 1.962,
+      "end": 2.937,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 2,
-      "start": 2.19,
-      "end": 4.802,
+      "start": 3.124,
+      "end": 6.373,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 3,
-      "start": 5.092,
-      "end": 8.952,
+      "start": 6.533,
+      "end": 10.109,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 4,
-      "start": 9.209,
-      "end": 12.646,
+      "start": 10.237,
+      "end": 12.071,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 5,
-      "start": 12.959,
-      "end": 16.19,
+      "start": 12.308,
+      "end": 14.862,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 6,
-      "start": 16.308,
-      "end": 19.05,
+      "start": 15.029,
+      "end": 17.781,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 7,
-      "start": 19.201,
-      "end": 22.77,
+      "start": 17.995,
+      "end": 20.746,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 8,
-      "start": 22.894,
-      "end": 25.8,
+      "start": 20.944,
+      "end": 24.073,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 9,
-      "start": 25.948,
-      "end": 29.036,
+      "start": 24.193,
+      "end": 27.694,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 10,
-      "start": 29.153,
-      "end": 32.311,
+      "start": 27.888,
+      "end": 31.916,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 11,
-      "start": 32.509,
-      "end": 35.005,
+      "start": 32.097,
+      "end": 36.19,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 12,
-      "start": 35.143,
-      "end": 38.484,
+      "start": 36.345,
+      "end": 39.025,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 13,
-      "start": 38.692,
-      "end": 41.6,
+      "start": 39.292,
+      "end": 42.056,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 14,
-      "start": 41.756,
-      "end": 45.78,
+      "start": 42.288,
+      "end": 46.177,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     },
     {
       "id": 15,
-      "start": 45.977,
-      "end": 50.344,
+      "start": 46.293,
+      "end": 50.27,
       "engine": "elevenlabs-mcp:jWKQ9ZMaw9ANaDZRrimc"
     }
   ]
