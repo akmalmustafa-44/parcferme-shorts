@@ -30,6 +30,10 @@ BEAT_FIELDS = [
     "arrowsDelaySec", "rideHeight", "rideHeightFrom", "rideDelaySec", "showRideGauge", "porpoise", "porpoiseSec",
     "porpoiseDelaySec", "porpoisePeriodSec", "sparks", "floorFlat", "floorFlatFrom", "floorFlatDelaySec", "plankWarn",
     "plankWarnDelaySec",
+    "speedEaseSec", "tireSwapDelaySec", "pitBox", "pitLane", "crewIn", "crewInFrom", "crewDelaySec", "jacks", "jacksFrom", "jacksDelaySec",
+    "jackRearDelaySec", "jacksDownSec", "tyres", "tyresFrom", "tyresDelaySec", "newCompound", "gunChecksSec",
+    "pitLight", "pitLightFrom", "pitLightDelaySec", "crewSpot", "crewSpotSec", "pitTimer", "rival", "rivalX",
+    "rivalXFrom", "rivalZ", "rivalMoveDelaySec", "rivalCompound",
 ]
 REQUIRED = ["cameraPreset", "drsOpen", "tireCompound", "showAirflow", "glowBrakes", "calloutLabel", "captionWords"]
 CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_closeup", "wheel_tire_closeup",
@@ -45,7 +49,11 @@ CAMERAS = {"hero_3q", "top_down", "side_aero", "rear_drs_closeup", "front_wing_c
            # Episode 6+: ground-effect angles (floor level, glass floor from below, X-ray, diffuser, sparks).
            "suck_hook", "under_glass", "xray_high", "tunnel_mouth", "ground_side_tele", "crane_high", "diffuser_low",
            "ride_gauge", "under_rear", "porpoise_tele", "chase_bounce", "spark_rear_low", "plank_macro", "xray_side",
-           "finale_crane"}
+           "finale_crane",
+           # Episode 7+: pit stop (box, crew, jacks, wheel guns, release light, pit lane).
+           "pit_hook", "limiter_cam", "pitlane_low", "box_top", "jack_side", "corner_three", "nut_macro",
+           "front_axle_high", "box_rear_high", "gantry_low", "release_chase", "compound_rear", "undercut_side",
+           "finale_pit"}
 WHEEL_CAMERAS = {c for c in CAMERAS if c.startswith("wheel_")}
 COMPOUNDS = {"soft", "medium", "hard", "intermediate", "wet"}
 PANEL_MODES = {"vsc", "sc", "green", "yellow", "red", "off", None}

@@ -13,6 +13,8 @@ import { F1Car3D } from "./F1Car3D";
 import { GapMarkers } from "./GapMarkers";
 import { DownforceArrows, PressureField, RideGauge, Sparks } from "./GroundFx";
 import { LightPanel3D } from "./LightPanel3D";
+import { PitBox } from "./PitBox";
+import { PitCrew } from "./PitCrew";
 import { SteeringWheel3D } from "./SteeringWheel3D";
 import { StudioBackdrop } from "./StudioBackdrop";
 
@@ -28,6 +30,8 @@ export const Scene3D: React.FC<{
   // X-ray sweep: painted parts survive ahead of the edge, the hologram twin draws behind it.
   const xrayEdge = -2.8 + 6.3 * g.xray;
   const camSide = Math.sign(camera.position[2] - camera.target[2]) || 1;
+  const pit = scene.pit;
+  const inPit = pit.box > 0.5;
   return (
   <ThreeCanvas
     width={width}
@@ -65,7 +69,24 @@ export const Scene3D: React.FC<{
       plankWarn={g.plankWarn}
       clipX={g.xray > 0.001 ? xrayEdge : null}
       tunnel={{ opacity: g.tunnel, time: scene.flowTime, stall: g.stall, depth: 1, light, xray: g.xray }}
+      lift={inPit ? { y: pit.liftY, pitch: pit.pitch } : undefined}
+      pitWheels={inPit ? { rim: pit.corners.map((c) => c.attached), nut: pit.corners.map((c) => (c.attached === "new" ? c.newNut : c.oldNut)) } : undefined}
+      newTireColor={inPit ? pit.newColor : undefined}
     />
+    <PitBox pit={pit} themeMix={scene.themeMix} />
+    <PitCrew pit={pit} light={light} />
+    {pit.rival ? (
+      <group position={[pit.rival.x, 0, pit.rival.z]}>
+        <F1Car3D
+          drsOpen={0}
+          tireColor={pit.rival.color}
+          brakeGlow={0}
+          wheelAngle={scene.wheelAngle * 0.93}
+          contactShadowOpacity={theme.contactShadowOpacity}
+          liveryColor={PACK.liveries[0]}
+        />
+      </group>
+    ) : null}
     {g.xray > 0.001 ? (
       <F1Car3D
         drsOpen={scene.drsOpen}

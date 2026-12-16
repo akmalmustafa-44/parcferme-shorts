@@ -56,7 +56,22 @@ export type CameraPreset =
   | "spark_rear_low"
   | "plank_macro"
   | "xray_side"
-  | "finale_crane";
+  | "finale_crane"
+  // Episode 7+: pit-stop angles (pit box, crew, jacks, wheel guns, release light, pit lane).
+  | "pit_hook"
+  | "limiter_cam"
+  | "pitlane_low"
+  | "box_top"
+  | "jack_side"
+  | "corner_three"
+  | "nut_macro"
+  | "front_axle_high"
+  | "box_rear_high"
+  | "gantry_low"
+  | "release_chase"
+  | "compound_rear"
+  | "undercut_side"
+  | "finale_pit";
 
 export type TireCompound = "soft" | "medium" | "hard" | "intermediate" | "wet";
 
@@ -104,7 +119,16 @@ export type CalloutTarget =
   | "plank"
   | "skid"
   | "ride_height"
-  | "low_pressure";
+  | "low_pressure"
+  // Pit stop (lib/pitSpec.ts): crew, equipment and the release light around the pit box.
+  | "wheel_nut"
+  | "wheel_gun"
+  | "pit_crew"
+  | "front_jack"
+  | "rear_jack"
+  | "pit_light"
+  | "pit_box"
+  | "rival_car";
 
 export type CaptionPosition = "top" | "bottom";
 
@@ -116,6 +140,12 @@ export type InfoCard =
 
 /** Trackside LED marshal panel: dot-matrix text or a full-colour field. */
 export type LightPanelMode = "vsc" | "sc" | "green" | "yellow" | "red" | "off";
+
+/** Overhead pit release light: red (hold), green (go), warn (flashing red: unsafe release). */
+export type PitLightMode = "red" | "green" | "warn" | "off";
+export type PitBoxMode = "arrive" | "parked" | "leave";
+export type PitTyres = "old" | "off" | "new";
+export type PitRole = "gun" | "off" | "on" | "jack";
 
 /** One storyboard beat, resolved to frames by scripts/update_episode.py. */
 export interface Beat {
@@ -237,6 +267,48 @@ export interface Beat {
   /** Plank glows red (worn too thin). */
   plankWarn?: boolean;
   plankWarnDelaySec?: number;
+  /** When the tyre stripes switch to a new tireCompound (beat-local s, default 0.1; time it to the word; 0 = hard cut, no flash). */
+  tireSwapDelaySec?: number;
+  /** Speed change as a smooth ramp over this many seconds instead of the spring (e.g. braking into the box). */
+  speedEaseSec?: number;
+  /** Pit box + crew + release light: arrive (box slides in as the car brakes), parked, leave (car launches out). */
+  pitBox?: PitBoxMode | null;
+  /** Pit-lane lines on the floor (also drawn with the box). */
+  pitLane?: boolean;
+  /** Crew at their working spots (true) or standing back waiting (false); they pounce on the change. */
+  crewIn?: boolean;
+  crewInFrom?: boolean;
+  crewDelaySec?: number;
+  /** Jacks up (car lifted) or down; the rear jack follows jackRearDelaySec; jacksDownSec drops both again. */
+  jacks?: boolean;
+  jacksFrom?: boolean;
+  jacksDelaySec?: number;
+  jackRearDelaySec?: number;
+  jacksDownSec?: number;
+  /** Wheels: old (worn, tireCompound) on, off (bare hubs) or new (newCompound) on; animates from tyresFrom. */
+  tyres?: PitTyres;
+  tyresFrom?: PitTyres;
+  tyresDelaySec?: number;
+  /** Compound of the new tyres (default tireCompound). */
+  newCompound?: TireCompound;
+  /** Beat-local seconds each wheel gun signals "done" (green tick above FR, FL, RR, RL). */
+  gunChecksSec?: number[];
+  /** Overhead release light. */
+  pitLight?: PitLightMode | null;
+  pitLightFrom?: PitLightMode | null;
+  pitLightDelaySec?: number;
+  /** Floor rings under the front-right crew, one per role, at crewSpotSec. */
+  crewSpot?: PitRole[];
+  crewSpotSec?: number[];
+  /** On-screen stopwatch: beat-local [start, stop] seconds; it shows the elapsed time. */
+  pitTimer?: number[];
+  /** Painted rival car in another lane (the undercut): x ahead (+) / behind (-), lane z (default -2.7). */
+  rival?: boolean;
+  rivalX?: number;
+  rivalXFrom?: number;
+  rivalZ?: number;
+  rivalMoveDelaySec?: number;
+  rivalCompound?: TireCompound;
   voLine?: string;
 }
 

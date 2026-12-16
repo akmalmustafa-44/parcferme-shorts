@@ -26,6 +26,11 @@ under the voiceover:
   * sparks  titanium-skid crackle on every porpoise contact and through `sparks` showers
   * sputter stalled underfloor flow choking (stall)
   * servo   the floor flattening to the 2026 shape (floorFlat)
+  * guns    pit stop: wheel-gun bursts on every corner as the nuts come loose / go tight (tyres),
+            jack clunks and drop thuds (jacks, jacksDownSec), crew pounce swish (crewIn), gun-check
+            ticks (gunChecksSec), release-light chime / unsafe-release buzzer (pitLight), timer
+            start tick + stop beeps (pitTimer), role pops (crewSpot), launch tyre chirp
+            (speedFrom ~0) and the rival pass-by (rival + rivalXFrom)
   * music   optional bed (audio/music_bed.mp3 or --music), levelled against the voice
             (--music-db, default -9 dB) and ducked a further --music-duck-db under speech
 
@@ -54,7 +59,14 @@ from pf_timeline import ROOT, SR, describe, load_audio, resolve_timeline, write_
 RNG = np.random.default_rng(20261214)
 FPS_DEFAULT = 60
 FLAP_DELAY_FRAMES = 7  # must match the DRS spring delay in studio/src/lib/timeline.ts
-SWAP_DELAY_FRAMES = 6  # compound colour swap delay
+SWAP_DELAY_FRAMES = 6  # compound colour swap delay (default; tireSwapDelaySec overrides)
+
+
+def shown_compound(b):
+    """Compound on the car in a beat: after a pit swap (tyres "new") it is newCompound."""
+    if b.get("tyres") == "new":
+        return b.get("newCompound") or b.get("tireCompound")
+    return b.get("tireCompound")
 GLOW_DELAY_FRAMES = 4
 CARD_DELAY_FRAMES = 4
 
@@ -367,6 +379,85 @@ def card_rise(dur: float = 0.42) -> np.ndarray:
     return pan_stereo(mono, 0.0)
 
 
+# --- pit stop (episode 7+), mirroring getPitState in studio/src/lib/timeline.ts -------
+
+PIT_STAGGER = [0.0, 0.05, 0.03, 0.08]  # FR, FL, RR, RL (CORNERS in lib/pitSpec.ts)
+PIT_PAN = [0.35, -0.35, 0.25, -0.25]
+PIT_SWAP = {"loosen": 0.2, "pull": 0.22, "carry": 0.35, "gap": 0.05, "slide": 0.14, "push": 0.2, "tighten": 0.2}
+
+
+def pit_swap_times(frm: str, to: str) -> dict:
+    """Mirror of swapTimes() in lib/pitSpec.ts (seconds after a corner's swap starts)."""
+    s = PIT_SWAP
+    off_part = frm == "old" and to != "old"
+    on_part = to == "new" and frm != "new"
+    carry = s["loosen"] + s["pull"]
+    slide = carry + s["gap"] if off_part else 0.0
+    tighten = slide + s["slide"] + s["push"]
+    return {"off": off_part, "on": on_part, "tighten": tighten, "done": tighten + s["tighten"]}
+
+
+def wheel_gun(dur: float = 0.2, rate: float = 36.0, pan: float = 0.0, seed: int = 0) -> np.ndarray:
+    """Pneumatic wheel gun: hammer impacts at ~36 Hz over an air-motor whine (the pit-stop "brrrt")."""
+    rng = np.random.default_rng(7000 + seed)
+    tail = 0.07
+    n = int((dur + tail) * SR)
+    t = np.arange(n) / SR
+    gate = np.clip(t / 0.006, 0, 1) * np.where(t < dur, 1.0, np.exp(-(t - dur) / 0.018))
+    f = 640 + 260 * np.clip(t / 0.05, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    motor = sum((0.7 ** h) * np.sin(h * ph) for h in range(1, 6))
+    motor = svf_bandpass(motor, np.full(n, 1900.0), q=0.8)
+    hammer = np.zeros(n)
+    k = 0.0
+    while k < dur:
+        i0 = int(k * SR)
+        m = min(n - i0, int(0.012 * SR))
+        tt = np.arange(m) / SR
+        hit = rng.standard_normal(m) * np.exp(-tt / 0.0025) + 0.8 * np.sin(2 * np.pi * 2900 * tt) * np.exp(-tt / 0.006)
+        hammer[i0 : i0 + m] += hit * (0.85 + 0.3 * rng.random())
+        k += 1.0 / rate * (0.92 + 0.16 * rng.random())
+    hammer = signal.sosfilt(signal.butter(2, 900, "highpass", fs=SR, output="sos"), hammer)
+    mono = (0.55 * motor / (np.max(np.abs(motor)) + 1e-9) + hammer / (np.max(np.abs(hammer)) + 1e-9)) * gate
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, pan)
+
+
+def jack_clunk(dur: float = 0.26) -> np.ndarray:
+    """Jack lifting the car: a metallic clunk on a short low body."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * 118 * t) * np.exp(-t / 0.05)
+    ring = (np.sin(2 * np.pi * 1340 * t) + 0.6 * np.sin(2 * np.pi * 2210 * t)) * np.exp(-t / 0.03)
+    click = svf_bandpass(RNG.standard_normal(n), np.full(n, 3200.0), q=1.0) * np.exp(-t / 0.006)
+    mono = body + 0.35 * ring + 0.6 * click
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def buzzer(dur: float = 0.62, f: float = 196.0) -> np.ndarray:
+    """Harsh pulsed square-ish buzzer (unsafe release)."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    tone = np.tanh(4 * np.sin(2 * np.pi * f * t)) + 0.5 * np.tanh(4 * np.sin(2 * np.pi * f * 1.5 * t))
+    pulse = (np.sin(2 * np.pi * 6.5 * t) > -0.2).astype(float)
+    pulse = signal.lfilter([0.02], [1, -0.98], pulse)
+    mono = tone * pulse * np.clip((dur - t) / 0.05, 0, 1)
+    mono = signal.sosfilt(signal.butter(2, 3500, "lowpass", fs=SR, output="sos"), mono)
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
+def chirp(dur: float = 0.38) -> np.ndarray:
+    """Rear tyres biting on the launch: a short squeal."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    fc = 2300 - 600 * np.clip(t / dur, 0, 1)
+    mono = svf_bandpass(RNG.standard_normal(n), fc, q=9.0) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.8
+    mono /= np.max(np.abs(mono)) + 1e-9
+    return pan_stereo(mono, 0.0)
+
+
 # --- mixing -------------------------------------------------------------------------
 
 def place(bus: np.ndarray, clip: np.ndarray, at_sec: float, gain_db: float) -> None:
@@ -474,8 +565,9 @@ def main() -> int:
             place(sfx, w, t["start"] - 0.34, -16 + g)
             events.append((t["start"], "whoosh"))
             prev = beats[i - 1]
-            if prev.get("tireCompound") != b.get("tireCompound"):
-                at = t["start"] + SWAP_DELAY_FRAMES / fps
+            if not b.get("pitBox") and shown_compound(prev) != shown_compound(b) and b.get("tireSwapDelaySec") != 0:
+                d = b.get("tireSwapDelaySec")
+                at = t["start"] + (SWAP_DELAY_FRAMES / fps if d is None else round(d * fps) / fps)
                 place(sfx, blip(), at, -19 + g)
                 events.append((at, "blip"))
             if b.get("glowBrakes") and not prev.get("glowBrakes"):
@@ -603,6 +695,83 @@ def main() -> int:
             at = beat_t0 + b.get("plankWarnDelaySec", 0.2)
             place(sfx, beeps([1568.0, 1568.0, 1568.0], step=0.11, tone=0.06), at, -21 + g)
             events.append((at, "warn"))
+
+        # Pit stop (episode 7+): crew, jacks, wheel guns, release light, timer, launch, rival.
+        def pit_from(key: str, from_key: str, default=None):
+            if from_key in b:
+                return b[from_key]
+            if prev is not None and key in prev:
+                return prev[key]
+            return b.get(key, default)
+
+        if b.get("crewIn") and not pit_from("crewIn", "crewInFrom", False):
+            at = beat_t0 + b.get("crewDelaySec", 0.15)
+            place(sfx, whoosh(dur=0.42, f_lo=500, f_hi=2600, pan_dir=-1.0), at - 0.12, -19 + g)
+            events.append((at, "pounce"))
+        j_to, j_from = bool(b.get("jacks")), bool(pit_from("jacks", "jacksFrom", False))
+        j_delay = b.get("jacksDelaySec", 0.15)
+        if j_to != j_from:
+            for k, d in enumerate([j_delay, b.get("jackRearDelaySec", j_delay + 0.06)]):
+                if k == 1 and abs(d - j_delay) < 0.12:
+                    continue  # front and rear land together: one sound
+                at = beat_t0 + d
+                place(sfx, jack_clunk() if j_to else thump(0.3), at, (-17 if j_to else -16) + g)
+                events.append((at, "jack" if j_to else "drop"))
+        if j_to and b.get("jacksDownSec") is not None:
+            at = beat_t0 + b["jacksDownSec"]
+            place(sfx, thump(0.3), at, -16 + g)
+            events.append((at, "drop"))
+        ty_from = pit_from("tyres", "tyresFrom", "old") or "old"
+        ty_to = b.get("tyres") or ty_from
+        if b.get("pitBox") and ty_from != ty_to:
+            st = pit_swap_times(ty_from, ty_to)
+            t_delay = b.get("tyresDelaySec", 0.15)
+            for ci, (stag, pan_c) in enumerate(zip(PIT_STAGGER, PIT_PAN)):
+                c0 = beat_t0 + t_delay + stag
+                if st["off"]:
+                    place(sfx, wheel_gun(0.2, pan=pan_c, seed=i * 10 + ci), c0, -15 + g)
+                if st["on"]:
+                    place(sfx, wheel_gun(0.2, rate=40.0, pan=pan_c, seed=i * 10 + ci + 5), c0 + st["tighten"], -15 + g)
+            events.append((beat_t0 + t_delay, "guns"))
+            if ty_from == "old" and ty_to == "new" and not b.get("gunChecksSec"):
+                for ci, stag in enumerate(PIT_STAGGER):
+                    at = beat_t0 + t_delay + stag + st["done"]
+                    place(sfx, tick(2600.0, 200.0), at, -24 + g)
+        for k, sec in enumerate(b.get("gunChecksSec") or []):
+            place(sfx, tick(2600.0 + 180 * k, 200.0), beat_t0 + sec, -21 + g)
+            events.append((beat_t0 + sec, "check"))
+        l_to = b.get("pitLight") or "off"
+        l_from = b.get("pitLightFrom") or (prev.get("pitLight") if prev is not None and prev.get("pitLight") else l_to)
+        if b.get("pitLight") and l_to != l_from:
+            at = beat_t0 + b.get("pitLightDelaySec", 0.15)
+            if l_to == "green":
+                place(sfx, beeps([1175.0, 1760.0], step=0.1, tone=0.09), at, -19 + g)
+            elif l_to == "warn":
+                place(sfx, buzzer(), at, -19 + g)
+            else:
+                place(sfx, beeps([880.0], tone=0.08), at, -22 + g)
+            events.append((at, "light"))
+        roles = b.get("crewSpot") or []
+        for k, _ in enumerate(roles):
+            sec = (b.get("crewSpotSec") or [])[k] if k < len(b.get("crewSpotSec") or []) else 0.3 + k * 0.6
+            place(sfx, pop(freq=980 + 160 * k), beat_t0 + sec, -17 + g)
+            events.append((beat_t0 + sec, "spot"))
+        if b.get("pitTimer"):
+            a, z = b["pitTimer"][:2]
+            place(sfx, tick(3000.0, 260.0), beat_t0 + a, -20 + g)
+            place(sfx, beeps([2093.0, 2093.0], step=0.09, tone=0.05), beat_t0 + z, -20 + g)
+            events.append((beat_t0 + a, "timer"))
+            events.append((beat_t0 + z, "timer"))
+        if b.get("speedFrom") is not None and b["speedFrom"] < 0.3 and b.get("speed", 1) >= 1.0:
+            at = beat_t0 + b.get("speedDelaySec", 0.0)
+            place(sfx, chirp(), at + 0.02, -21 + g)
+            events.append((at, "chirp"))
+        if b.get("rival") and b.get("rivalXFrom") is not None and b.get("rivalX") is not None:
+            if abs(b["rivalX"] - b["rivalXFrom"]) > 3:
+                at = beat_t0 + b.get("rivalMoveDelaySec", 0.3)
+                place(sfx, whoosh(dur=0.9, f_lo=260, f_hi=1800, pan_dir=-1.0), at + 0.25, -18 + g)
+                place(sfx, spool(180.0, 120.0, 0.9), at + 0.3, -24 + g)
+                events.append((at + 0.6, "passby"))
 
     gain = duck_curve(vo_bus.mean(axis=1), args.duck_db)[:, None]
     mix = vo_bus + sfx * gain

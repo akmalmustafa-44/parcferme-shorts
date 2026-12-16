@@ -60,7 +60,7 @@ Every beat **must** specify:
 
 | field | values |
 |---|---|
-| `cameraPreset` | car: `hero_3q`, `top_down`, `side_aero`, `rear_drs_closeup`, `front_wing_closeup`, `wheel_tire_closeup`, `rear_3q`, `cockpit_halo`, `low_front`, `pov_cockpit` (driver's eye), `cockpit_top`, `orbit_high` (fast high orbit), `hero_left_low`; steering wheel (needs `heroWheel: true`): `wheel_face`, `wheel_orbit`, `wheel_top`, `wheel_back`, `wheel_under`, `wheel_macro` (screen), `wheel_3q_left`, `wheel_3q_right`, `wheel_dutch` (tilted), `wheel_side`, `wheel_hub`; race situation (episode 5+, around the LED panel / ghost lane / rivals ahead): `panel_hook` (long lens from behind, panel up ahead), `sweep_low`, `chase_high`, `nose_ground` (head-on at floor level), `twin_lanes`, `cockpit_shoulder` / `cockpit_shoulder_left` (over the driver's shoulder onto the wheel screen), `lanes_top`, `tcam` (onboard above the airbox), `helicopter`, `gap_tele`, `rear_low_center`, `pack_front`, `panel_low`, `finale_wide`; ground effect / underfloor (episode 6+): `suck_hook` (low front 3/4, arrows pushing down), `under_glass` (looking up through a glass floor; `under` cams may go below the studio floor), `xray_high`, `tunnel_mouth` (into the Venturi inlet), `ground_side_tele` (long lens at ground level), `crane_high`, `diffuser_low`, `ride_gauge` (low front 3/4 onto the ride-height gauge), `under_rear` (from below, rear), `porpoise_tele`, `chase_bounce` (shaky chase), `spark_rear_low`, `plank_macro` (under the plank), `xray_side` (side X-ray of the tunnel profile), `finale_crane` |
+| `cameraPreset` | car: `hero_3q`, `top_down`, `side_aero`, `rear_drs_closeup`, `front_wing_closeup`, `wheel_tire_closeup`, `rear_3q`, `cockpit_halo`, `low_front`, `pov_cockpit` (driver's eye), `cockpit_top`, `orbit_high` (fast high orbit), `hero_left_low`; steering wheel (needs `heroWheel: true`): `wheel_face`, `wheel_orbit`, `wheel_top`, `wheel_back`, `wheel_under`, `wheel_macro` (screen), `wheel_3q_left`, `wheel_3q_right`, `wheel_dutch` (tilted), `wheel_side`, `wheel_hub`; race situation (episode 5+, around the LED panel / ghost lane / rivals ahead): `panel_hook` (long lens from behind, panel up ahead), `sweep_low`, `chase_high`, `nose_ground` (head-on at floor level), `twin_lanes`, `cockpit_shoulder` / `cockpit_shoulder_left` (over the driver's shoulder onto the wheel screen), `lanes_top`, `tcam` (onboard above the airbox), `helicopter`, `gap_tele`, `rear_low_center`, `pack_front`, `panel_low`, `finale_wide`; ground effect / underfloor (episode 6+): `suck_hook` (low front 3/4, arrows pushing down), `under_glass` (looking up through a glass floor; `under` cams may go below the studio floor), `xray_high`, `tunnel_mouth` (into the Venturi inlet), `ground_side_tele` (long lens at ground level), `crane_high`, `diffuser_low`, `ride_gauge` (low front 3/4 onto the ride-height gauge), `under_rear` (from below, rear), `porpoise_tele`, `chase_bounce` (shaky chase), `spark_rear_low`, `plank_macro` (under the plank), `xray_side` (side X-ray of the tunnel profile), `finale_crane`; pit stop (episode 7+, around the pit box and crew): `pit_hook` (high front 3/4 on the whole stop), `limiter_cam` (over the driver onto the PIT LIMITER screen), `pitlane_low`, `box_top` (straight down on the box), `jack_side`, `corner_three` (high over one corner's 3 crew), `nut_macro` (centre-lock nut), `front_axle_high` (head-on high: both front wheels at once), `box_rear_high`, `gantry_low` (up at the release light), `release_chase`, `compound_rear` (low rear 3/4 tyre close-up), `undercut_side` (from behind, rival in the next lane), `finale_pit` |
 | `drsOpen` | `true` / `false`: rear upper flap physically opens/closes (also use for 2026 straight-mode) |
 | `tireCompound` | `soft` (red #E10600), `medium` (yellow #FFD700), `hard` (white #F4F1EA), `intermediate` (green), `wet` (blue) |
 | `showAirflow` | `true` / `false`: cyan streamlines over wings/body, red underfloor flow |
@@ -74,7 +74,7 @@ Plus: `id`, `durationSec` (target, 2.5-3.5), `voLine`, and, as needed, `calloutT
 `rear_wing`, `drs_flap`, `floor`, `diffuser`, `front_suspension`, `rear_suspension`, and on the
 steering wheel `wheel_display`, `wheel_shift_lights`, `btn_pit`, `btn_radio`, `btn_drink`,
 `btn_overtake`, `rotary_left`, `rotary_right`, `paddle_shift`, `paddle_clutch`, `wheel_grip`,
-`wheel_hub`, on the scene props `light_panel`, `ghost_car`, `pack_gap`, and under the car `venturi`, `throat`, `underfloor`, `plank`, `skid`, `ride_height`, `low_pressure`), `calloutDy` (px from the anchor to the label, + = below, when the auto route
+`wheel_hub`, on the scene props `light_panel`, `ghost_car`, `pack_gap`, and under the car `venturi`, `throat`, `underfloor`, `plank`, `skid`, `ride_height`, `low_pressure`, and in the pit `wheel_nut`, `wheel_gun`, `pit_crew`, `front_jack`, `rear_jack`, `pit_light`, `pit_box`, `rival_car`), `calloutDy` (px from the anchor to the label, + = below, when the auto route
 lands on the subject in a close-up),
 `captionPosition` (`top` default | `bottom`), `highlightColor`, per-beat `theme` override,
 `speed` (wheel/airflow speed, 0.7-1.6), `frontFlapOpen`, `drsOpenFrom` / `frontFlapOpenFrom`
@@ -85,7 +85,9 @@ screen, e.g. beat 1 snapping open), `flapDelaySec` (when the flaps move after th
 `{"type":"bar_compare","title":"...","bars":[{"label":"...","value":1.0,"color":"#..."}, ...]}`
 for relative bars without numbers). `speedFrom` + `speedDelaySec` change the speed on screen
 (e.g. 1.5 -> 0.42 on "slowed down", or a launch at the green; `speed` may go down to ~0.3 for a
-crawl): the wheels and floor grid slow or launch, with an engine spool SFX.
+crawl): the wheels and floor grid slow or launch, with an engine spool SFX; `speedEaseSec` makes it a
+smooth ramp over that many seconds instead (braking into the box). `tireSwapDelaySec` times the
+stripe colour change when `tireCompound` changes (time it to the word; `0` = hard cut, no flash/blip).
 
 Steering-wheel fields (`studio/src/three/SteeringWheel3D.tsx`): `heroWheel` (the wheel flies
 out of the cockpit and floats 3x size in front of the nose for the `wheel_*` presets; `false`
@@ -128,6 +130,25 @@ the flatter 2026 floor), `plankWarn` (+ `plankWarnDelaySec`: the plank pulses re
 build_audio.py adds suction whumps, X-ray sweeps, stall sputter + beeps, porpoise thumps,
 spark crackle, a floor servo whirr and plank-warning beeps.
 
+Pit-stop fields (`studio/src/lib/pitSpec.ts`, `studio/src/three/PitCrew.tsx`, `PitBox.tsx`; pit
+stops, strategy, race breakdowns): `pitBox` (`arrive`: the box slides in as the car brakes, pair
+with `speedFrom` + `speed: 0` + `speedEaseSec`; `parked`; `leave`: the car launches out, pair with
+`speedFrom: 0`) draws the box lines, fast lane and the release-light gantry; `pitLane` draws only the
+lane lines. `crewIn` (+ `crewInFrom`, `crewDelaySec`: 18 mechanics pounce from waiting spots: per
+corner gunner / off-man / on-man, 2 jack men, 2 stabilisers, 2 front-wing men), `jacks` (+ `jacksFrom`,
+`jacksDelaySec`, `jackRearDelaySec`, `jacksDownSec` = drop mid-beat), `tyres` (`old` | `off` | `new`,
++ `tyresFrom`, `tyresDelaySec`: guns loosen, wheels come off, new ones slide on and tighten; corners
+are staggered a few hundredths) with `newCompound` (old wheels use `tireCompound`), `gunChecksSec`
+(4 beat-local times for the green "done" ticks), `pitLight` (`red` | `green` | `warn` (flashing) |
+`off`, + `pitLightFrom`, `pitLightDelaySec`), `crewSpot` (`gun`, `off`, `on`, `jack`: red rings under
+the front-right crew) + `crewSpotSec`, `pitTimer: [start, stop]` (stopwatch overlay), `rival` (a yellow
+car in the next lane, + `rivalX` / `rivalXFrom` m ahead, `rivalZ`, `rivalMoveDelaySec`,
+`rivalCompound`). A pit beat shows the old compound on the car, so the stripes never flash there.
+Corner close-ups are crowded: shoot the crew from high (`corner_three`, `front_axle_high`) or macro.
+build_audio.py adds wheel-gun bursts per corner, jack clunks and drop thuds, the crew pounce swish,
+gun-check ticks, the release chime / unsafe-release buzzer, timer ticks, role pops, a launch tyre
+chirp and the rival pass-by.
+
 Direction rules:
 - **Never the same `cameraPreset` twice in a row**: the camera springs to a new preset at
   every cut and drifts through every beat, so the frame is never static.
@@ -139,7 +160,7 @@ Direction rules:
   taknak angle yang sama"): check the previous episode's presets in `data/storyboard.json`
   history / `data/episode_log.json` and lead with angles it did not use; add a new preset in
   `studio/src/lib/camera.ts` (+ `CAMERAS` in update_episode.py) when the topic needs one.
-- Last beat: a wide car shot (`hero_3q`, `hero_left_low`, `orbit_high`, `finale_wide`, `finale_crane`) + payoff caption
+- Last beat: a wide car shot (`hero_3q`, `hero_left_low`, `orbit_high`, `finale_wide`, `finale_crane`, `finale_pit`) + payoff caption
   (e.g. `["FOLLOW", "*PARC FERMÉ*"]`).
 - Captions/callouts are kept inside the TikTok/Reels safe zone automatically (no text in the
   top 220px, bottom 380px or right 140px). Don't fight it with manual positions.
@@ -198,7 +219,7 @@ Direction rules:
 3. **SFX + mix**: `.venv/bin/python scripts/build_audio.py` reads `data/storyboard.json`,
    synthesises UI pops/whooshes synced to every scene transition and callout (plus DRS clacks,
    compound-swap blips, brake sizzle, wheel clicks, LED-panel chimes, hologram sweeps, engine
-   spools, delta warnings and the ground-effect sounds), auto-ducks them under the voiceover, lays
+   spools, delta warnings, the ground-effect and the pit-stop sounds), auto-ducks them under the voiceover, lays
    `audio/music_bed.mp3` (if present) 9 dB under the voice between lines and 14 dB under it while
    speaking (`--music-db`, `--music-duck-db`, `--no-music`), masters to -14 LUFS and writes
    `audio/final_mix.mp3` + `data/timeline.json`.
@@ -249,11 +270,14 @@ studio/                        Remotion project
   src/lib/floorSpec.ts         Venturi floor shape (tunnel roof profile, plank, skids), floor anchors
   src/three/underbody.ts       floor / fence / tunnel-glow geometry (+ flat 2026 morph target)
   src/three/GroundFx.tsx       tunnel-flow shader, pressure field, downforce arrows, sparks, ride gauge
+  src/lib/pitSpec.ts           pit box layout, crew spots, jacks, gantry, wheel-swap kinematics, pit anchors
+  src/three/PitCrew.tsx        IK mechanics, wheel guns, loose wheels, jacks, role rings, done ticks
+  src/three/PitBox.tsx         box lines, fast-lane markings, release-light gantry
   src/three/Airflow.tsx        animated cyan/red streamlines (bend with the DRS flap)
   src/three/StudioBackdrop.tsx light (#F3F4F6) / carbon (#111318) infinite studio, lights, shadows
   src/lib/camera.ts            spring-interpolated camera presets with per-beat drift
   src/lib/timeline.ts          frame -> scene state (DRS, glow, compound colour, wheel angle...)
-  src/overlays/                TechCallout, KineticCaption, ParcFermeBadge, InfoCard
+  src/overlays/                TechCallout, KineticCaption, ParcFermeBadge, InfoCard, PitTimer
 ```
 
 ## Conventions

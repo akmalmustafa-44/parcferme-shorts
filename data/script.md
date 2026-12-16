@@ -1,39 +1,41 @@
-# How Does an F1 Car Suck Itself to the Track?
+# How Do F1 Crews Change 4 Tyres in 2 Seconds?
 
-- **Pillar:** Ground Effect
-- **Slug:** `f1-ground-effect`
-- **Hook (0-2s, on screen: big downforce arrows slam onto the car from above, the car squats and a blue suction glow lights up the track under its floor, filmed at floor level):** "This F1 car is being sucked into the track."
-- **Length:** 124 words; take 2 reads 52.7s raw, 50.3s of speech after tightening pauses, video 51.3s
-- **New visuals:** a new procedural ground-effect floor (two Venturi tunnels with fences, throat, diffuser ramps, a wooden plank with titanium skids), a glass-floor camera that looks up at the car's underside, an X-ray mode (the bodywork turns into a hologram, the floor stays solid), glowing airflow inside the tunnels that speeds up through the throat and turns red when it stalls, a blue low-pressure field on the track, downforce arrows, a ride-height gauge as the car lowers, porpoising (the car hops and slams down), sparks from the titanium skids, the 2026 floor flattening on screen, and 15 new camera presets (none of the angles from episodes 1-5).
+- **Pillar:** Pit Stops
+- **Slug:** `f1-pit-stop`
+- **Hook (0-2s, on screen: the car sits in its pit box with the crew poised; a stopwatch starts, the jacks lift, all four wheels come off and new ones go on, and the release light flips to green before the timer reaches 2 seconds):** "Four new tyres in under two seconds. Watch."
+- **Length:** 123 words, 50.3s raw read (take 1), 48.9s video after dead-air trimming
+- **New visuals:** a procedural pit box (painted box, wheel marks, pit-lane line), a full pit crew of stylised mechanics (three per wheel: wheel gun, tyre off, tyre on; front and rear jack; two stabilisers) animated with inverse kinematics, wheel guns, front and rear jacks that lift the car, wheels that physically come off and go on (old soft red-stripe tyres out, new medium yellow-stripe tyres in), spinning wheel nuts, an overhead release light (red / green / flashing warning), gun-done ticks above each wheel, an on-screen stopwatch, a rival car in the next lane for the undercut, and 14 new camera presets (none of the angles from episodes 1-6).
 
 ## Script
 
-This F1 car is being sucked into the track.
-No magnets, no glue. It's called ground effect.
-In 2022, F1 floors got two giant tunnels.
-They squeeze the air, so it speeds up.
-Faster air means low pressure under the car.
-Higher pressure above pushes the whole car down.
-At the back, the diffuser lets the air expand.
-The secret? The lower the car, the stronger the pull.
-But too low, and the airflow chokes and stalls.
-Grip vanishes, the car pops up, then slams back down.
-That bouncing is porpoising. It plagued 2022.
-Those sparks? Titanium skids in the plank.
-Wear the plank too thin? Disqualified.
-For 2026, floors got flatter, with less ground effect.
-The only glue is air. Follow Parc Fermé.
+Four new tyres in under two seconds. Watch.
+Entering the pits, the driver hits the speed limiter.
+Pit lane speed: usually 80 kilometres an hour.
+The car stops on its marks. About 20 mechanics pounce.
+Two jacks lift it, front and rear.
+Each wheel gets three people: gun, off, and on.
+One single nut holds every wheel in place.
+The wheel gun spins it loose in a blink.
+No fuel goes in. Refuelling was banned in 2010.
+All four guns done? The light flicks to green.
+Go too early, and it's an unsafe release penalty.
+Why stop at all? Dry races need two compounds.
+That's the undercut: pit first, fresh tyres jump you ahead.
+Two seconds can win a race. Follow Parc Fermé.
 
 ## Fact check
 
-- Ground effect: the car's underbody accelerates the air beneath it, creating low pressure that pulls the car towards the track (downforce without the drag cost of big wings). ✔
-- The 2022 technical rules brought ground effect back to F1 with two large Venturi tunnels under the floor (one each side of the chassis). ✔ ("In 2022 ... two giant tunnels")
-- A Venturi tunnel narrows to a throat, so the air speeds up and its pressure drops (Bernoulli); the pressure difference between the top of the car and the underside pushes the car down. ✔ (simplified)
-- The diffuser at the rear expands the flow again, slowing it and recovering pressure, which lets the tunnels pull harder. ✔ (worded as "lets the air expand")
-- Ground-effect downforce rises as the floor gets closer to the track, up to a point. ✔
-- Too close to the ground, the underfloor flow chokes / separates (stalls) and downforce drops suddenly. ✔
-- Porpoising: the floor stalls, the car loses downforce and rises, the flow reattaches and sucks it back down, in a repeating bounce. ✔ (one standard explanation)
-- Porpoising was a major problem across the grid in 2022, the first year of the ground-effect rules. ✔
-- The sparks come from titanium skid blocks set into the plank (the skid block under the car). ✔
-- The plank is measured after the race; excessive wear means disqualification (e.g. Hamilton and Leclerc at the 2023 United States GP). ✔ (no thickness figures claimed)
-- The 2026 rules use a flatter (partially flat) floor with a less powerful diffuser, reducing ground-effect downforce. ✔ (no percentages claimed)
+- The fastest F1 pit stops take under two seconds to change all four tyres (the record is about 1.8s; typical good stops are 2-2.5s). ✔ ("under two seconds" is achievable, not typical)
+- On pit entry the driver presses the pit-limiter button, which holds the car at the pit-lane speed limit. ✔
+- The pit-lane speed limit is 80 km/h at most circuits (lower, e.g. 60 km/h, at a few tight tracks). ✔ ("usually 80")
+- Drivers stop on marked positions in their team's pit box. ✔
+- A stop is carried out by a crew of roughly 20 mechanics. ✔ ("about 20")
+- A front jack and a rear jack lift the car so the wheels clear the ground. ✔
+- Each corner has three people: the wheel-gun operator, one who pulls the old wheel off and one who fits the new one. ✔
+- F1 wheels are held on by a single centre-locking wheel nut. ✔
+- A pneumatic wheel gun undoes and tightens the nut in a fraction of a second. ✔ ("in a blink")
+- Refuelling during the race has been banned since the 2010 season. ✔
+- Teams release the car with a traffic-light system: when the wheel-gun operators signal they are done, the light turns green. ✔
+- Releasing a car in an unsafe way (e.g. into another car's path or with a wheel not fitted) is an "unsafe release" and is penalised. ✔
+- In a dry race each driver must use at least two different dry tyre compounds, which forces at least one stop. ✔
+- The undercut: pitting before a rival and using the pace of fresh tyres to gain the position when they pit later. ✔ ("can jump you ahead")

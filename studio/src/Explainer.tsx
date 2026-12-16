@@ -5,12 +5,14 @@ import { getCameraState } from "./lib/camera";
 import { getAnchor } from "./lib/carSpec";
 import { FLOOR, getFloorAnchor, isFloorTarget } from "./lib/floorSpec";
 import { getPropAnchor, isPropTarget } from "./lib/trackSpec";
+import { getPitAnchor, isPitTarget } from "./lib/pitSpec";
 import { getWheelAnchor, isWheelTarget } from "./lib/wheelSpec";
 import { blendTheme, BRAND, SAFE, withAlpha } from "./lib/theme";
 import { getSceneState } from "./lib/timeline";
 import { InfoCard } from "./overlays/InfoCard";
 import { KineticCaption } from "./overlays/KineticCaption";
 import { ParcFermeBadge } from "./overlays/ParcFermeBadge";
+import { PitTimer } from "./overlays/PitTimer";
 import { TechCallout } from "./overlays/TechCallout";
 import { projectToScreen } from "./three/CameraRig";
 import { Scene3D } from "./three/Scene3D";
@@ -65,6 +67,18 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
     } else if (isPropTarget(beat.calloutTarget)) {
       // Scene props (light panel, ghost car, gap markers) sit at fixed world positions.
       point = getPropAnchor(beat.calloutTarget, { ghostX: scene.ghost.x, ghostZ: scene.ghost.z, packGap: scene.pack.gap }) ?? [0, 0, 0];
+    } else if (isPitTarget(beat.calloutTarget)) {
+      // Pit crew, equipment and the release light ride with the box (and the jack lift).
+      const p = scene.pit;
+      // Aimed at one side of the car (a corner): that side, even from an inboard camera.
+      const aim = camera.target[2];
+      const side = Math.abs(aim) > 0.5 ? Math.sign(aim) : Math.sign(camera.position[2] - aim) || 1;
+      point =
+        getPitAnchor(
+          beat.calloutTarget,
+          { boxX: p.boxX, liftY: p.liftY, pitch: p.pitch, wait: p.wait, corners: p.corners, rivalX: p.rival?.x ?? 0, rivalZ: p.rival?.z ?? -2.7 },
+          side,
+        ) ?? [0, 0, 0];
     } else if (isFloorTarget(beat.calloutTarget)) {
       // Underbody parts ride with the body (ride height / porpoising).
       const depth = 1 - (1 - FLOOR.FLAT_DEPTH) * scene.ground.flat;
@@ -74,7 +88,8 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
     } else {
       const raw = getAnchor(beat.calloutTarget, scene.drsOpen);
       const wheels = beat.calloutTarget.startsWith("tire_") || beat.calloutTarget === "brake_fl";
-      const world: [number, number, number] = [raw[0], raw[1] + (wheels ? 0 : scene.ground.bodyY), raw[2]];
+      const lift = scene.pit.box > 0.5 ? scene.pit.liftY + Math.tan(scene.pit.pitch) * raw[0] : 0;
+      const world: [number, number, number] = [raw[0], raw[1] + (wheels ? 0 : scene.ground.bodyY) + lift, raw[2]];
       // Mirror the anchor to whichever side of the car faces the camera.
       const side = Math.sign(camera.position[2] - camera.target[2]) || 1;
       point = [world[0], world[1], Math.abs(world[2]) * side];
@@ -103,6 +118,16 @@ export const Explainer: React.FC<ExplainerProps> = ({ episode, debugSafeZones })
         {callout}
         {beat.infoCard ? (
           <InfoCard card={beat.infoCard} local={local} remaining={remaining} fps={fps} theme={theme} accent={highlight} />
+        ) : null}
+        {scene.pit.timer ? (
+          <PitTimer
+            value={scene.pit.timer.value}
+            running={scene.pit.timer.running}
+            doneSince={scene.pit.timer.doneSince}
+            local={local}
+            fps={fps}
+            theme={theme}
+          />
         ) : null}
         <KineticCaption
           key={beat.id}

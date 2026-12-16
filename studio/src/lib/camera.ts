@@ -86,6 +86,21 @@ export const CAMERA_PRESETS: Record<CameraPreset, CamParams> = {
   plank_macro: { az: 120, el: -42, dist: 2.2, target: [0.0, 0.04, 0], fov: 44, driftAz: -6, driftEl: 0.8, dolly: -0.1, under: true },
   xray_side: { az: 93, el: 4, dist: 8, target: [-0.8, 0.2, 0], fov: 36, driftAz: -1.5, driftEl: 0.2, dolly: -0.05, panX: 0.8 },
   finale_crane: { az: 50, el: 24, dist: 13.5, target: [0.2, 0.45, 0], fov: 40, driftAz: 12, driftEl: -1, dolly: -0.08 },
+  // Episode 7+: pit stop (box + crew around the car; the car sits still while the box slides).
+  pit_hook: { az: 32, el: 33, dist: 12.5, target: [0.3, 0.35, 0], fov: 40, driftAz: 4, driftEl: -0.8, dolly: -0.08 },
+  limiter_cam: { az: 180, el: 40, dist: 0.8, target: [0.44, 0.78, 0], fov: 46, driftAz: 4, driftEl: -0.8, dolly: -0.1 },
+  pitlane_low: { az: -22, el: 4, dist: 8, target: [0.3, 0.36, 0], fov: 34, driftAz: -2.5, driftEl: 0.2, dolly: -0.08 },
+  box_top: { az: 180, el: 86, dist: 14, target: [0.3, 0.2, 0], fov: 40, driftAz: 9, driftEl: 0, dolly: -0.06 },
+  jack_side: { az: 40, el: 26, dist: 12.5, target: [0.4, 0.35, 0], fov: 42, driftAz: -3, driftEl: 0.3, dolly: -0.07 },
+  corner_three: { az: 62, el: 56, dist: 6.9, target: [1.8, 0.2, 1.35], fov: 46, driftAz: -5, driftEl: 0.4, dolly: -0.08 },
+  nut_macro: { az: 42, el: 16, dist: 1.35, target: [1.8, 0.45, 0.98], fov: 40, driftAz: 6, driftEl: 0.3, dolly: -0.12 },
+  front_axle_high: { az: 8, el: 42, dist: 8.8, target: [1.3, 0.3, 0], fov: 42, driftAz: -6, driftEl: 0.4, dolly: -0.1 },
+  box_rear_high: { az: 215, el: 38, dist: 12, target: [-0.2, 0.4, 0], fov: 40, driftAz: -4, driftEl: -0.5, dolly: -0.06 },
+  gantry_low: { az: 24, el: 5, dist: 7.5, target: [1.4, 1.25, 0], fov: 50, driftAz: -3, driftEl: 0.3, dolly: -0.08 },
+  release_chase: { az: 196, el: 28, dist: 11, target: [1.0, 0.6, 0], fov: 42, driftAz: 3, driftEl: -0.5, dolly: -0.06, shake: 0.25 },
+  compound_rear: { az: 120, el: 12, dist: 3.4, target: [-1.8, 0.38, 0.85], fov: 42, driftAz: 5, driftEl: 0.3, dolly: -0.08 },
+  undercut_side: { az: 180, el: 48, dist: 13.5, target: [0.4, 0.3, -1.35], fov: 40, driftAz: 3, driftEl: -0.4, dolly: -0.06 },
+  finale_pit: { az: -140, el: 30, dist: 14, target: [0.3, 0.5, 0], fov: 40, driftAz: -8, driftEl: -0.6, dolly: -0.08 },
 };
 
 export interface CameraState {

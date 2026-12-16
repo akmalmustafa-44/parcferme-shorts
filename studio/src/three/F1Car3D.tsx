@@ -51,6 +51,12 @@ export interface F1Car3DProps {
   hideUnderbody?: boolean;
   /** Glowing flow inside the Venturi tunnels. */
   tunnel?: TunnelLook;
+  /** Pit stop: jack lift of the whole car (m, nose-up pitch in radians). */
+  lift?: { y: number; pitch: number };
+  /** Pit stop, per corner FR, FL, RR, RL: which wheel is on the hub and its nut angle. */
+  pitWheels?: { rim: ("old" | "new" | "none")[]; nut: number[] };
+  /** Sidewall stripe of the new tyres fitted in a pit stop. */
+  newTireColor?: string;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -243,6 +249,11 @@ const buildStatic = () => {
   disc.rotateX(Math.PI / 2);
   const discBell = new THREE.CylinderGeometry(0.095, 0.095, 0.05, 32);
   discBell.rotateX(Math.PI / 2);
+  // Centre-lock wheel nut (hexagonal, so a spinning nut reads) and the bare axle stub.
+  const nutHex = new THREE.CylinderGeometry(0.036, 0.036, 0.05, 6);
+  nutHex.rotateX(Math.PI / 2);
+  const axleStub = new THREE.CylinderGeometry(0.04, 0.045, 0.16, 16);
+  axleStub.rotateX(Math.PI / 2);
 
   const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 10);
   return {
@@ -275,6 +286,8 @@ const buildStatic = () => {
     hub,
     disc,
     discBell,
+    nutHex,
+    axleStub,
     unitCyl,
   };
 };
@@ -317,46 +330,84 @@ const Strut: React.FC<{ a: V3; b: V3; r: number; geo: THREE.BufferGeometry; mat:
   return <mesh geometry={geo} material={mat} position={t.position} quaternion={t.quaternion} scale={[r, t.length, r]} />;
 };
 
-interface WheelProps {
-  width: number;
-  tire: THREE.BufferGeometry;
-  angle: number;
-  glow: number;
-  pulse: number;
-  showGlowLight: boolean;
-  mats: ReturnType<typeof useMaterials>;
+export interface RimMats {
+  rubber: THREE.Material;
+  rim: THREE.Material;
+  nut: THREE.Material;
 }
 
-const Wheel: React.FC<WheelProps> = ({ width, tire, angle, glow, pulse, showGlowLight, mats }) => {
+/** The removable part of a wheel: tyre, sidewall stripes, rim, spokes and the centre-lock nut. */
+export const WheelRim: React.FC<{
+  width: number;
+  front: boolean;
+  stripe: THREE.Material;
+  mats: RimMats;
+  pulse?: number;
+  nut?: number;
+  shadows?: boolean;
+}> = ({ width, front, stripe, mats, pulse = 0, nut = 0, shadows = false }) => {
   const S = getStatic();
   const w = width / 2;
   const stripeScale = 1 + pulse * 0.06;
   return (
     <group>
+      <mesh geometry={front ? S.frontTire : S.rearTire} material={mats.rubber} castShadow={shadows} />
+      <group position={[0, 0, w + 0.0115]} scale={[stripeScale, stripeScale, 1]}>
+        {S.stripeArcs.map((g, i) => (
+          <mesh key={i} geometry={g} material={stripe} />
+        ))}
+        <mesh geometry={S.stripeThin} material={stripe} />
+      </group>
+      <mesh geometry={S.rimBarrel} material={mats.rim} scale={[1, 1, width - 0.03]} />
+      <mesh geometry={S.rimLip} material={mats.rim} position={[0, 0, w - 0.012]} />
+      {Array.from({ length: 10 }).map((_, k) => {
+        const a = (k / 10) * Math.PI * 2;
+        return (
+          <mesh
+            key={k}
+            geometry={S.spoke}
+            material={mats.rim}
+            position={[Math.cos(a) * 0.145, Math.sin(a) * 0.145, w - 0.04]}
+            rotation={[0, 0, a]}
+          />
+        );
+      })}
+      <mesh geometry={S.hub} material={mats.rim} position={[0, 0, w - 0.04]} />
+      <mesh geometry={S.nutHex} material={mats.nut} position={[0, 0, w - 0.004]} rotation={[0, 0, nut]} />
+    </group>
+  );
+};
+
+interface WheelProps {
+  width: number;
+  front: boolean;
+  angle: number;
+  glow: number;
+  pulse: number;
+  showGlowLight: boolean;
+  mats: ReturnType<typeof useMaterials>;
+  rim?: "old" | "new" | "none";
+  nut?: number;
+}
+
+const Wheel: React.FC<WheelProps> = ({ width, front, angle, glow, pulse, showGlowLight, mats, rim = "old", nut = 0 }) => {
+  const S = getStatic();
+  const w = width / 2;
+  return (
+    <group>
       <group rotation={[0, 0, -angle]}>
-        <mesh geometry={tire} material={mats.rubber} />
-        <group position={[0, 0, w + 0.0115]} scale={[stripeScale, stripeScale, 1]}>
-          {S.stripeArcs.map((g, i) => (
-            <mesh key={i} geometry={g} material={mats.stripe} />
-          ))}
-          <mesh geometry={S.stripeThin} material={mats.stripe} />
-        </group>
-        <mesh geometry={S.rimBarrel} material={mats.rim} scale={[1, 1, width - 0.03]} />
-        <mesh geometry={S.rimLip} material={mats.rim} position={[0, 0, w - 0.012]} />
-        {Array.from({ length: 10 }).map((_, k) => {
-          const a = (k / 10) * Math.PI * 2;
-          return (
-            <mesh
-              key={k}
-              geometry={S.spoke}
-              material={mats.rim}
-              position={[Math.cos(a) * 0.145, Math.sin(a) * 0.145, w - 0.04]}
-              rotation={[0, 0, a]}
-            />
-          );
-        })}
-        <mesh geometry={S.hub} material={mats.rim} position={[0, 0, w - 0.04]} />
-        <mesh geometry={S.hub} material={mats.nut} position={[0, 0, w - 0.005]} scale={[0.45, 0.45, 0.6]} />
+        {rim !== "none" ? (
+          <WheelRim
+            width={width}
+            front={front}
+            stripe={rim === "new" ? mats.stripeNew : mats.stripe}
+            mats={mats}
+            pulse={pulse}
+            nut={nut}
+          />
+        ) : (
+          <mesh geometry={S.axleStub} material={mats.rim} position={[0, 0, w - 0.13]} />
+        )}
         <mesh geometry={S.disc} material={mats.brake} position={[0, 0, -w + 0.1]} />
         <mesh geometry={S.discBell} material={mats.rim} position={[0, 0, -w + 0.12]} />
       </group>
@@ -426,6 +477,7 @@ const useMaterials = (liveryColor: string) =>
       nut: new THREE.MeshStandardMaterial({ color: "#C8102E", roughness: 0.4, metalness: 0.4 }),
       caliper: new THREE.MeshStandardMaterial({ color: "#3A3D44", roughness: 0.4, metalness: 0.6 }),
       stripe: new THREE.MeshStandardMaterial({ color: "#E10600", roughness: 0.55, side: THREE.DoubleSide }),
+      stripeNew: new THREE.MeshStandardMaterial({ color: "#FFD700", roughness: 0.55, side: THREE.DoubleSide }),
       brake: new THREE.MeshStandardMaterial({
         color: "#3A3C41",
         roughness: 0.6,
@@ -484,6 +536,9 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
   clipX = null,
   hideUnderbody = false,
   tunnel,
+  lift,
+  pitWheels,
+  newTireColor,
 }) => {
   const S = getStatic();
   const base = useMaterials(liveryColor);
@@ -537,6 +592,9 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
     base.stripe.color.set(tireColor);
     base.stripe.emissive.set(tireColor);
     base.stripe.emissiveIntensity = 0.18 + tirePulse * 0.9;
+    base.stripeNew.color.set(newTireColor ?? tireColor);
+    base.stripeNew.emissive.set(newTireColor ?? tireColor);
+    base.stripeNew.emissiveIntensity = 0.18;
     const flicker = 0.92 + 0.08 * Math.sin(wheelAngle * 3.1);
     base.brake.emissiveIntensity = brakeGlow * 2.4 * flicker;
     base.brake.color.set(brakeGlow > 0.05 ? "#5A2A10" : "#3A3C41");
@@ -544,7 +602,7 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
     base.contactShadow.opacity = contactShadowOpacity;
     base.tireBlob.opacity = Math.min(1, contactShadowOpacity * 1.1);
     if (holo && hologram) updateHologram(holo, hologram);
-  }, [base, holo, hologram, tireColor, tirePulse, brakeGlow, wheelAngle, contactShadowOpacity]);
+  }, [base, holo, hologram, tireColor, newTireColor, tirePulse, brakeGlow, wheelAngle, contactShadowOpacity]);
 
   useLayoutEffect(() => {
     root.current?.traverse((o) => {
@@ -553,7 +611,7 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
         m.castShadow = !holo;
       }
     });
-  }, [mats, holo]);
+  }); // every render: pit-stop wheels mount and unmount mid-shot
 
   const fw = CAR.frontWing;
   const rw = CAR.rearWing;
@@ -612,6 +670,10 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
     </group>
   );
 
+  // Corner indices as in lib/pitSpec.ts CORNERS: FR, FL, RR, RL.
+  const rimOf = (i: number) => pitWheels?.rim[i] ?? "old";
+  const nutOf = (i: number) => pitWheels?.nut[i] ?? 0;
+  const lifted = (lift?.y ?? 0) > 0.012;
   const wheelParts = (mirror: boolean) => (
     <group scale={[1, 1, mirror ? -1 : 1]} key={mirror ? "WL" : "WR"}>
       <mesh material={mats.carbon} position={[CAR.frontAxleX, CAR.rideY, 0.66]}>
@@ -624,26 +686,34 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
       <group position={[CAR.frontAxleX, CAR.rideY, CAR.frontTrackZ]}>
         <Wheel
           width={CAR.frontTireWidth}
-          tire={S.frontTire}
+          front
           angle={wheelAngle}
           glow={brakeGlow}
           pulse={tirePulse}
           showGlowLight={!mirror}
           mats={mats}
+          rim={rimOf(mirror ? 1 : 0)}
+          nut={nutOf(mirror ? 1 : 0)}
         />
       </group>
       <group position={[CAR.rearAxleX, CAR.rideY, CAR.rearTrackZ]}>
         <Wheel
           width={CAR.rearTireWidth}
-          tire={S.rearTire}
+          front={false}
           angle={wheelAngle}
           glow={brakeGlow * 0.8}
           pulse={tirePulse}
           showGlowLight={false}
           mats={mats}
+          rim={rimOf(mirror ? 3 : 2)}
+          nut={nutOf(mirror ? 3 : 2)}
         />
       </group>
-      {/* Tyre contact blobs */}
+    </group>
+  );
+  // Tyre contact blobs stay on the floor (gone while the car is up on its jacks).
+  const blobs = (mirror: boolean) => (
+    <group scale={[1, 1, mirror ? -1 : 1]} key={mirror ? "BL" : "BR"} visible={!lifted}>
       <mesh material={mats.tireBlob} rotation={[-Math.PI / 2, 0, 0]} position={[CAR.frontAxleX, 0.003, CAR.frontTrackZ]}>
         <planeGeometry args={[0.95, 0.55]} />
       </mesh>
@@ -659,6 +729,9 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
       <mesh material={mats.contactShadow} rotation={[-Math.PI / 2, 0, 0]} position={[0.1, 0.002, 0]}>
         <planeGeometry args={[6.6, 2.6]} />
       </mesh>
+      {blobs(false)}
+      {blobs(true)}
+      <group position={[0, lift?.y ?? 0, 0]} rotation={[0, 0, lift?.pitch ?? 0]}>
       {wheelParts(false)}
       {wheelParts(true)}
 
@@ -729,6 +802,7 @@ export const F1Car3D: React.FC<F1Car3DProps> = ({
 
       {sideParts(false)}
       {sideParts(true)}
+      </group>
       </group>
     </group>
   );

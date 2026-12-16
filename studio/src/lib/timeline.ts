@@ -1,5 +1,7 @@
 import { spring, type SpringConfig } from "remotion";
-import type { Beat, Episode, LightPanelMode, TireCompound } from "../types";
+import type { Beat, Episode, LightPanelMode, PitLightMode, PitRole, PitTyres, TireCompound } from "../types";
+import { CAR } from "./carSpec";
+import { CORNERS, cornerPit, hubYAt, PIT, smooth01, type CornerPit } from "./pitSpec";
 import { COMPOUND_COLORS, mixHex } from "./theme";
 import { FLOOR, type SparkEvents } from "./floorSpec";
 import { GHOST, PACK } from "./trackSpec";
@@ -81,8 +83,33 @@ export interface SceneState {
   ghost: GhostState;
   pack: PackState;
   ground: GroundState;
+  pit: PitState;
 }
 
+/** Pit stop (episode 7+): box + crew position, jacks, the four corners, release light, stopwatch. */
+export interface PitState {
+  box: number; // 0 no pit box / crew .. 1 shown
+  boxX: number; // world x of the box frame (0 = the car sits on its marks)
+  lane: number; // pit-lane lines
+  laneShift: number; // metres travelled (dashes scroll with the car)
+  crewIn: number; // 0 standing back .. 1 at the car
+  wait: number; // metres the crew stand further out
+  moving: number; // 0 parked .. 1 car moving relative to the box (crew let go)
+  frontLift: number;
+  rearLift: number;
+  liftY: number;
+  pitch: number;
+  corners: CornerPit[]; // FR, FL, RR, RL (lib/pitSpec.ts CORNERS)
+  oldColor: string;
+  newColor: string;
+  light: PitLightMode;
+  lightT: number; // seconds since the light last changed
+  ticks: number[]; // per corner: seconds since the gun signalled done (-1 = not yet)
+  spots: { role: PitRole; since: number }[];
+  timer: { value: number; running: boolean; doneSince: number } | null;
+  rival: { x: number; z: number; color: string } | null;
+  time: number;
+}
 /** Ground-effect layer (episode 6+): ride height, porpoising, X-ray, tunnel flow, suction, sparks. */
 export interface GroundState {
   rideMm: number; // floor-to-track gap incl. porpoise hops
@@ -470,13 +497,19 @@ const speedAt = (episode: Episode, frame: number, fps: number): number => {
   const ctx = getBeatContext(episode, frame);
   const cur = ctx.beat.speed ?? 1;
   const prev = ctx.beat.speedFrom ?? ctx.prev?.speed ?? cur;
+  const ease = ctx.beat.speedEaseSec;
+  if (ease) {
+    // Braking into the box / launching out of it: a steady ramp, so the travel reads clearly.
+    const u = (ctx.local / fps - (ctx.beat.speedDelaySec ?? 0)) / ease;
+    return prev + (cur - prev) * smooth01(u);
+  }
   const delay = Math.round((ctx.beat.speedDelaySec ?? 0) * fps);
   return springBetween(prev, cur, ctx.local, fps, { damping: 24, stiffness: 70, mass: 1 }, delay);
 };
 
 const getCumulative = (episode: Episode, fps: number) => {
   const key = `${episode.slug}:${episode.durationInFrames}:${episode.beats.length}:${episode.beats
-    .map((b) => `${b.startFrame}-${b.speed ?? 1}-${b.speedFrom ?? ""}-${b.speedDelaySec ?? 0}`)
+    .map((b) => `${b.startFrame}-${b.speed ?? 1}-${b.speedFrom ?? ""}-${b.speedDelaySec ?? 0}-${b.speedEaseSec ?? ""}`)
     .join(",")}`;
   const cached = cumulativeCache.get(key);
   if (cached) return cached;
@@ -532,11 +565,17 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     stiffness: 90,
   });
 
-  const fromCompound = prev?.tireCompound ?? beat.tireCompound;
-  const changed = fromCompound !== beat.tireCompound;
-  const swap = changed ? spring({ frame: local - 6, fps, config: { damping: 20, stiffness: 200 } }) : 1;
-  const tireColor = mixHex(COMPOUND_COLORS[fromCompound], COMPOUND_COLORS[beat.tireCompound], swap);
-  const tirePulse = changed ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (local - 6) / 18)) * Math.PI)) : 0;
+  // After a pit stop the car shows the new compound; pit beats run their own swap (no flash).
+  const shown = (b: Beat) => (b.tyres === "new" ? b.newCompound ?? b.tireCompound : b.tireCompound);
+  const fromCompound = prev ? shown(prev) : beat.tireCompound;
+  // tireSwapDelaySec 0 = a hard cut to the new compound (no flash, e.g. after a flash-forward hook).
+  const changed = !beat.pitBox && fromCompound !== shown(beat) && beat.tireSwapDelaySec !== 0;
+  const swapAt = beat.tireSwapDelaySec != null ? Math.round(beat.tireSwapDelaySec * fps) : 6;
+  const swap = changed ? spring({ frame: local - swapAt, fps, config: { damping: 20, stiffness: 200 } }) : 1;
+  const tireColor = beat.pitBox
+    ? COMPOUND_COLORS[beat.tireCompound]
+    : mixHex(COMPOUND_COLORS[fromCompound], COMPOUND_COLORS[shown(beat)], swap);
+  const tirePulse = changed ? Math.max(0, Math.sin(Math.min(1, Math.max(0, (local - swapAt) / 18)) * Math.PI)) : 0;
 
   const cum = getCumulative(episode, fps);
   const f = Math.max(0, Math.min(cum.wheel.length - 1, Math.floor(frame)));
@@ -549,7 +588,7 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     brakeGlow,
     airflow,
     tireColor,
-    tireCompound: beat.tireCompound,
+    tireCompound: shown(beat),
     tirePulse,
     wheelAngle: cum.wheel[f],
     flowTime: cum.flow[f],
@@ -558,5 +597,101 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
     ghost: getGhostState(ctx, frame, fps),
     pack: getPackState(ctx, fps),
     ground: getGroundState(episode, ctx, frame, fps),
+    pit: getPitState(ctx, frame, fps, cum.wheel),
+  };
+};
+
+const getPitState = (ctx: BeatContext, frame: number, fps: number, wheel: Float64Array): PitState => {
+  const { beat, prev, local } = ctx;
+  const t = local / fps;
+  const at = (f: number) => wheel[Math.max(0, Math.min(wheel.length - 1, Math.round(f)))] * CAR.wheelRadius;
+  const mode = beat.pitBox ?? null;
+  const box = mode ? 1 : 0;
+  // The car never moves in world space: the box slides in as it brakes and away as it launches.
+  let boxX = 0;
+  if (mode === "arrive") boxX = at(beat.endFrame - 1) - at(frame);
+  else if (mode === "leave") boxX = at(beat.startFrame) - at(frame);
+  const lane = mode || beat.pitLane ? 1 : 0;
+
+  const b = (v: boolean | undefined) => (v ? 1 : 0);
+  const crewFrom = b(beat.crewInFrom ?? prev?.crewIn ?? beat.crewIn);
+  const crewIn = crewFrom + (b(beat.crewIn) - crewFrom) * smooth01((t - (beat.crewDelaySec ?? 0.15)) / 0.38);
+  const wait = (1 - crewIn) * PIT.waitOut;
+
+  // Jacks: quick lift, a drop with a little bounce.
+  const jackFrom = b(beat.jacksFrom ?? prev?.jacks ?? beat.jacks);
+  const jackTo = b(beat.jacks);
+  const jack = (delay: number) => {
+    let v = jackFrom;
+    if (jackTo !== jackFrom) {
+      v = jackTo
+        ? smooth01((t - delay) / PIT.jackSec)
+        : 1 - spring({ frame: local - Math.round(delay * fps), fps, config: { damping: 9, stiffness: 420, mass: 0.6 } });
+    }
+    if (beat.jacksDownSec != null && jackTo && t >= beat.jacksDownSec) {
+      v = Math.min(v, 1 - spring({ frame: local - Math.round(beat.jacksDownSec * fps), fps, config: { damping: 9, stiffness: 420, mass: 0.6 } }));
+    }
+    return Math.max(-0.12, v);
+  };
+  const jDelay = beat.jacksDelaySec ?? 0.15;
+  const frontLift = jack(jDelay);
+  const rearLift = jack(beat.jackRearDelaySec ?? jDelay + 0.06);
+  const liftY = (PIT.liftM * (frontLift + rearLift)) / 2;
+  const pitch = Math.atan((PIT.liftM * (frontLift - rearLift)) / (CAR.frontAxleX - CAR.rearAxleX));
+
+  const tyFrom: PitTyres = beat.tyresFrom ?? prev?.tyres ?? beat.tyres ?? "old";
+  const tyTo: PitTyres = beat.tyres ?? tyFrom;
+  const tDelay = beat.tyresDelaySec ?? 0.15;
+  const corners = CORNERS.map((c) => cornerPit(tyFrom, tyTo, t - tDelay - c.stagger, hubYAt(c.hubX, liftY, pitch), wait));
+  const ticks = CORNERS.map((_, i) => {
+    const sec = beat.gunChecksSec?.[i];
+    if (sec != null) return t >= sec ? t - sec : -1;
+    // A full swap on screen ends with each gun signalling done on its own.
+    return tyFrom === "old" && tyTo === "new" && corners[i].doneSince >= 0 ? corners[i].doneSince : -1;
+  });
+
+  const lightTo: PitLightMode = beat.pitLight ?? "off";
+  const lightFrom: PitLightMode = beat.pitLightFrom ?? prev?.pitLight ?? lightTo;
+  const lDelay = beat.pitLightDelaySec ?? 0.15;
+  const switched = t >= lDelay;
+  const light = switched ? lightTo : lightFrom;
+  const lightT = switched && lightTo !== lightFrom ? t - lDelay : t + 10;
+
+  const spots = (beat.crewSpot ?? []).map((role, i) => ({ role, since: t - (beat.crewSpotSec?.[i] ?? 0.3 + i * 0.6) }));
+  let timer: PitState["timer"] = null;
+  if (beat.pitTimer) {
+    const [a, z] = beat.pitTimer;
+    timer = { value: Math.min(Math.max(0, t - a), z - a), running: t >= a && t < z, doneSince: t - z };
+  }
+  let rival: PitState["rival"] = null;
+  if (beat.rival) {
+    const to = beat.rivalX ?? 0;
+    const from = beat.rivalXFrom ?? to;
+    const x = from + (to - from) * smooth01((t - (beat.rivalMoveDelaySec ?? 0.3)) / 1.5);
+    rival = { x, z: beat.rivalZ ?? -2.7, color: COMPOUND_COLORS[beat.rivalCompound ?? "hard"] };
+  }
+
+  return {
+    box,
+    boxX,
+    lane,
+    laneShift: at(frame),
+    crewIn,
+    wait,
+    moving: Math.min(1, Math.abs(boxX) / 0.25),
+    frontLift,
+    rearLift,
+    liftY,
+    pitch,
+    corners,
+    oldColor: COMPOUND_COLORS[beat.tireCompound],
+    newColor: COMPOUND_COLORS[beat.newCompound ?? beat.tireCompound],
+    light,
+    lightT,
+    ticks,
+    spots,
+    timer,
+    rival,
+    time: frame / fps,
   };
 };

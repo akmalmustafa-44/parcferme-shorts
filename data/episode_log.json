@@ -68,7 +68,17 @@
       "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector (flow IL7VKOLH5bA6ex7oT5O3), take 2 (generation UR3TrRngQCcqftgf31Fr, pitch closest to episode 1; take 1 read higher), natural speed, pauses capped at 0.32s",
       "music": "ElevenLabs Music v2.5, original dark tech motorsport-electronic bed at 128 BPM (generation Hfg19r6m3tvU6w3jFp9P: hardest start, least 1-4 kHz midrange and longest groove of the 3 takes that completed; the 4th failed server-side), fitted with scripts/fit_music.py",
       "visuals": "new underfloor engine: 2022-style Venturi floor (twin tunnels, inlet fences, diffuser strakes, plank + titanium skids), see-through X-ray bodywork, glowing tunnel flow that speeds up at the throat, low-pressure field on the ground, slamming downforce arrows, ride-height drop + gauge, flow stall, porpoising hops, titanium spark showers, red plank warning, floor morphing to the flatter 2026 shape; 15 new camera presets (suck_hook, under_glass from below the floor, xray_high, tunnel_mouth, ground_side_tele, crane_high, diffuser_low, ride_gauge, under_rear, porpoise_tele, chase_bounce, spark_rear_low, plank_macro, xray_side, finale_crane), none of the episode 1-5 angles"
+    },
+    {
+      "date": "2026-12-16",
+      "slug": "f1-pit-stop",
+      "pillar": "Pit Stops",
+      "title": "How Do F1 Crews Change 4 Tyres in 2 Seconds?",
+      "output": "output/2026-12-16_f1-pit-stop.mp4",
+      "voice": "ElevenLabs Mike Mills - Commercial & Advertising (jWKQ9ZMaw9ANaDZRrimc, eleven_turbo_v2_5) via the Elevenlabs MCP connector (flow gyNpmO6z5GhfK5wUWmDM), take 1 (generation MsBRjtIcsB4emMoy6GmL, median pitch 118 Hz vs episode 1's 120 Hz; take 2 read higher at 129 Hz), natural speed, pauses capped at 0.32s",
+      "music": "ElevenLabs Music v2.5, original tense stopwatch motorsport-electronic bed at 128 BPM (generation h0PQJKYNAJ2makhzCr8J: strong start and the least 1-4 kHz midrange of 4 takes), fitted with scripts/fit_music.py",
+      "visuals": "new pit-stop engine: pit box with fast-lane markings and a release-light gantry (red / green / flashing unsafe-release), 18 IK-posed mechanics (gunner, off-man, on-man per corner, 2 jack men, 2 stabilisers, 2 front-wing men), jacks lifting and dropping the car, wheel guns spinning centre-lock nuts, old wheels pulled off and new ones slid on, done ticks, role rings, stopwatch overlay, rival car for the undercut, compound switch timed to the word; 14 new camera presets (pit_hook, limiter_cam, pitlane_low, box_top, jack_side, corner_three, nut_macro, front_axle_high, box_rear_high, gantry_low, release_chase, compound_rear, undercut_side, finale_pit), none of the episode 1-6 angles; pit SFX: wheel-gun bursts, jack clunks, release chime / buzzer, timer, launch chirp, rival pass-by"
     }
   ],
-  "next_pillar": "Pit Stops"
+  "next_pillar": "Race Breakdowns"
 }
