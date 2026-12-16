@@ -316,42 +316,52 @@ export const PitCrew: React.FC<{ pit: PitState; light: number }> = ({ pit, light
     spotsAt[`on${c.id}`] = cp.nu ? nRoot : nRootWait;
   });
 
-  // Jacks: the car rides on them while lifted; the men pull the handles down to lift.
+  // Jacks: the car rides on them while lifted; the men pull the handles down to lift. After the
+  // drop the front jack man swings his jack out of the car's path (pivot at the grip).
   const jackOut = wait * 0.8;
   const jacks = (
     [
-      { j: PIT.frontJack, lift: pit.frontLift, dirX: 1, padY: 0.065 },
-      { j: PIT.rearJack, lift: pit.rearLift, dirX: -1, padY: 0.24 },
+      { j: PIT.frontJack, lift: pit.frontLift, dirX: 1, padY: 0.065, clear: pit.frontClear },
+      { j: PIT.rearJack, lift: pit.rearLift, dirX: -1, padY: 0.24, clear: 0 },
     ] as const
-  ).map(({ j, lift, dirX, padY }, k) => {
+  ).map(({ j, lift, dirX, padY, clear }, k) => {
     const o = boxX + dirX * jackOut;
-    const headX = o + j.headX;
     const carY = liftY + Math.tan(pitch) * j.headX;
-    const headY = crewIn > 0.5 ? padY + Math.max(0, carY) - 0.004 : padY - 0.02;
+    const headY = crewIn > 0.5 && clear < 0.05 ? padY + Math.max(0, carY) - 0.004 : padY - 0.02;
     const gripY = 0.98 - 0.3 * Math.max(0, Math.min(1, lift));
-    const base: V3 = [o + j.baseX, 0.08, 0];
-    const grip: V3 = [o + j.gripX, gripY, 0];
-    const manRoot: V3 = [o + j.manX, 0, 0];
+    const c = PIT.jackClear;
+    const yaw = c.yaw * clear;
+    const pivot: V3 = [o + j.gripX + c.dx * clear, 0, c.dz * clear];
+    // Local coordinates relative to the pivot (the grip), rotated by yaw about Y.
+    const toWorld = (v: V3): V3 => {
+      const cs = Math.cos(yaw);
+      const sn = Math.sin(yaw);
+      return [pivot[0] + v[0] * cs + v[2] * sn, v[1], pivot[2] - v[0] * sn + v[2] * cs];
+    };
+    const head: V3 = [j.headX - j.gripX, headY, 0];
+    const base: V3 = [j.baseX - j.gripX, 0.08, 0];
+    const grip: V3 = [0, gripY, 0];
+    const manRoot = toWorld([j.manX - j.gripX, 0, 0]);
     crew.push({
       key: `jack${k}`,
       pose: {
         root: manRoot,
-        yaw: yawToward(-dirX, 0),
+        yaw: yawToward(-dirX, 0) + yaw,
         pelvisY: lerp(0.93, 0.84, crewIn),
-        lean: lerp(0.1, 0.38, crewIn),
+        lean: lerp(0.1, 0.38, crewIn) + 0.12 * Math.sin(Math.PI * clear),
         kneel: 0,
-        hands: crewIn > 0.3 ? [add(grip, [0, 0, -0.16]), add(grip, [0, 0, 0.16])] : [null, null],
+        hands: crewIn > 0.3 ? [toWorld(add(grip, [0, 0, -0.16])), toWorld(add(grip, [0, 0, 0.16]))] : [null, null],
       },
     });
     if (k === 0) spotsAt.jack = manRoot;
     return (
-      <group key={`jackgear${k}`}>
+      <group key={`jackgear${k}`} position={pivot} rotation={[0, yaw, 0]}>
         {[-0.17, 0.17].map((z) => (
           <mesh key={z} geometry={G().unitCyl} material={mats.rubber} position={[base[0], 0.05, z]} rotation={[Math.PI / 2, 0, 0]} scale={[0.05, 0.04, 0.05]} />
         ))}
         <Bar a={[base[0], 0.06, -0.17]} b={[base[0], 0.06, 0.17]} r={0.02} mat={mats.jack} />
-        <Bar a={base} b={[headX, headY - 0.035, 0]} r={0.024} mat={mats.jack} />
-        <mesh material={mats.jackPad} position={[headX, headY - 0.02, 0]} castShadow>
+        <Bar a={base} b={[head[0], headY - 0.035, 0]} r={0.024} mat={mats.jack} />
+        <mesh material={mats.jackPad} position={[head[0], headY - 0.02, 0]} castShadow>
           <boxGeometry args={[0.1, 0.035, 0.44]} />
         </mesh>
         <Bar a={[base[0], 0.12, 0]} b={grip} r={0.021} mat={mats.jack} />

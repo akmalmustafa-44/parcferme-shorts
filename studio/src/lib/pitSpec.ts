@@ -47,6 +47,8 @@ export const PIT = {
   box: { x0: -3.2, x1: 3.8, hz: 1.66 },
   lane: { fastZ: 2.9, garageZ: -2.35 },
   frontJack: { headX: 2.93, baseX: 3.32, gripX: 4.05, manX: 4.5 },
+  /** Front jack swung clear after the drop: pivot at the grip, yaw (rad), slide (m), timing (s). */
+  jackClear: { yaw: -0.85, dx: 0.25, dz: -2.1, delay: 0.1, sec: 0.42 },
   rearJack: { headX: -2.3, baseX: -2.72, gripX: -3.62, manX: -4.08 },
   gantry: { x: 2.3, postZ: -2.6, topY: 3.25, lightY: 2.6 },
 } as const;

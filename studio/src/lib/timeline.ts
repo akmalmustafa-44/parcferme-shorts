@@ -97,6 +97,8 @@ export interface PitState {
   moving: number; // 0 parked .. 1 car moving relative to the box (crew let go)
   frontLift: number;
   rearLift: number;
+  /** 0..1 the front jack man swinging the jack out of the car's path (after the drop). */
+  frontClear: number;
   liftY: number;
   pitch: number;
   corners: CornerPit[]; // FR, FL, RR, RL (lib/pitSpec.ts CORNERS)
@@ -601,6 +603,20 @@ export const getSceneState = (episode: Episode, frame: number, fps: number): Sce
   };
 };
 
+/** Beat-local second the car drops off the jacks in this beat (jacks true -> false, or jacksDownSec). */
+export const frontJackDropSec = (beat: Beat, prev: Beat | null | undefined): number | null => {
+  const from = beat.jacksFrom ?? prev?.jacks ?? beat.jacks;
+  if (beat.jacks && beat.jacksDownSec != null) return beat.jacksDownSec;
+  if (from && !beat.jacks) return beat.jacksDelaySec ?? 0.15;
+  return null;
+};
+
+/** Front jack already cleared when the beat starts: the car is leaving or released (green / warn light). */
+const frontJackClearAtStart = (beat: Beat, prev: Beat | null | undefined) => {
+  const light = beat.pitLightFrom ?? prev?.pitLight ?? beat.pitLight;
+  return beat.pitBox === "leave" || light === "green" || light === "warn";
+};
+
 const getPitState = (ctx: BeatContext, frame: number, fps: number, wheel: Float64Array): PitState => {
   const { beat, prev, local } = ctx;
   const t = local / fps;
@@ -638,6 +654,11 @@ const getPitState = (ctx: BeatContext, frame: number, fps: number, wheel: Float6
   const rearLift = jack(beat.jackRearDelaySec ?? jDelay + 0.06);
   const liftY = (PIT.liftM * (frontLift + rearLift)) / 2;
   const pitch = Math.atan((PIT.liftM * (frontLift - rearLift)) / (CAR.frontAxleX - CAR.rearAxleX));
+  // Once the car is down the front jack swings out of the way, so it is clear before any release.
+  const dropAt = frontJackDropSec(beat, prev);
+  let frontClear = 0;
+  if (dropAt != null) frontClear = smooth01((t - dropAt - PIT.jackClear.delay) / PIT.jackClear.sec);
+  else if (!jackFrom && !jackTo && frontJackClearAtStart(beat, prev)) frontClear = 1;
 
   const tyFrom: PitTyres = beat.tyresFrom ?? prev?.tyres ?? beat.tyres ?? "old";
   const tyTo: PitTyres = beat.tyres ?? tyFrom;
@@ -681,6 +702,7 @@ const getPitState = (ctx: BeatContext, frame: number, fps: number, wheel: Float6
     moving: Math.min(1, Math.abs(boxX) / 0.25),
     frontLift,
     rearLift,
+    frontClear,
     liftY,
     pitch,
     corners,

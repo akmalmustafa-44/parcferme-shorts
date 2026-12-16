@@ -136,7 +136,9 @@ with `speedFrom` + `speed: 0` + `speedEaseSec`; `parked`; `leave`: the car launc
 `speedFrom: 0`) draws the box lines, fast lane and the release-light gantry; `pitLane` draws only the
 lane lines. `crewIn` (+ `crewInFrom`, `crewDelaySec`: 18 mechanics pounce from waiting spots: per
 corner gunner / off-man / on-man, 2 jack men, 2 stabilisers, 2 front-wing men), `jacks` (+ `jacksFrom`,
-`jacksDelaySec`, `jackRearDelaySec`, `jacksDownSec` = drop mid-beat), `tyres` (`old` | `off` | `new`,
+`jacksDelaySec`, `jackRearDelaySec`, `jacksDownSec` = drop mid-beat; once the car is down the front jack
+man swings his jack out of the car's path, and it starts clear in a `leave` beat or under a green / warn
+light, so a released car never drives through it), `tyres` (`old` | `off` | `new`,
 + `tyresFrom`, `tyresDelaySec`: guns loosen, wheels come off, new ones slide on and tighten; corners
 are staggered a few hundredths) with `newCompound` (old wheels use `tireCompound`), `gunChecksSec`
 (4 beat-local times for the green "done" ticks), `pitLight` (`red` | `green` | `warn` (flashing) |

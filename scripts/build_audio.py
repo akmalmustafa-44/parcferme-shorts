@@ -28,7 +28,8 @@ under the voiceover:
   * servo   the floor flattening to the 2026 shape (floorFlat)
   * guns    pit stop: wheel-gun bursts on every corner as the nuts come loose / go tight (tyres),
             jack clunks and drop thuds (jacks, jacksDownSec), crew pounce swish (crewIn), gun-check
-            ticks (gunChecksSec), release-light chime / unsafe-release buzzer (pitLight), timer
+            ticks (gunChecksSec), the front jack swinging clear after the drop, release-light
+            chime / unsafe-release buzzer (pitLight), timer
             start tick + stop beeps (pitTimer), role pops (crewSpot), launch tyre chirp
             (speedFrom ~0) and the rival pass-by (rival + rivalXFrom)
   * music   optional bed (audio/music_bed.mp3 or --music), levelled against the voice
@@ -721,6 +722,12 @@ def main() -> int:
             at = beat_t0 + b["jacksDownSec"]
             place(sfx, thump(0.3), at, -16 + g)
             events.append((at, "drop"))
+        # The front jack swings out of the car's path after the drop (frontJackDropSec in timeline.ts).
+        drop_at = b["jacksDownSec"] if j_to and b.get("jacksDownSec") is not None else (j_delay if j_from and not j_to else None)
+        if b.get("pitBox") and drop_at is not None:
+            at = beat_t0 + drop_at + 0.1
+            place(sfx, whoosh(dur=0.42, f_lo=220, f_hi=1400, pan_dir=-1.0), at - 0.05, -21 + g)
+            events.append((at, "jackout"))
         ty_from = pit_from("tyres", "tyresFrom", "old") or "old"
         ty_to = b.get("tyres") or ty_from
         if b.get("pitBox") and ty_from != ty_to:
